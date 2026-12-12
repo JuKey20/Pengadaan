@@ -1,0 +1,36 @@
+export type TenantPermissions = {
+    can_manage_master_data: boolean;
+    can_manage_approval_rules: boolean;
+    can_approve: boolean;
+    can_manage_finance: boolean;
+};
+
+export type TenantInfo = {
+    id: number;
+    ulid: string;
+    name: string;
+    slug: string;
+    default_currency: string;
+    default_locale: 'id' | 'en';
+    tax_label: string;
+    default_tax_rate: number;
+    budget_enforcement_mode: 'warn' | 'block';
+    is_demo: boolean;
+    trial_ends_at: string | null;
+    trial_days_left: number;
+    role: 'owner' | 'admin' | 'finance' | 'approver' | 'requester' | null;
+    permissions: TenantPermissions;
+};
+
+export type OrganizationOption = {
+    id: number;
+    ulid: string;
+    name: string;
+    default_currency: string;
+    role: string;
+};
+
+export type FlashMessages = {
+    success: string | null;
+    error: string | null;
+};

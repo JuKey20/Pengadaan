@@ -1,0 +1,49 @@
+<?php
+
+use App\Http\Controllers\ApprovalRuleController;
+use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\CatalogItemController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OrganizationOnboardingController;
+use App\Http\Controllers\OrganizationSwitchController;
+use App\Http\Controllers\VendorController;
+use Illuminate\Support\Facades\Route;
+
+Route::inertia('/', 'welcome')->name('home');
+
+Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::middleware(['auth'])->group(function (): void {
+    Route::get('onboarding/organization', [OrganizationOnboardingController::class, 'create'])
+        ->name('onboarding.organization.create');
+    Route::post('onboarding/organization', [OrganizationOnboardingController::class, 'store'])
+        ->name('onboarding.organization.store');
+
+    Route::post('organizations/switch', [OrganizationSwitchController::class, 'store'])
+        ->name('organizations.switch');
+});
+
+Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('departments', [DepartmentController::class, 'index'])->name('departments.index');
+    Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');
+    Route::patch('departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+
+    Route::get('budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::post('budgets', [BudgetController::class, 'store'])->name('budgets.store');
+
+    Route::get('vendors', [VendorController::class, 'index'])->name('vendors.index');
+    Route::post('vendors', [VendorController::class, 'store'])->name('vendors.store');
+
+    Route::get('catalog-items', [CatalogItemController::class, 'index'])->name('catalog-items.index');
+    Route::post('catalog-items', [CatalogItemController::class, 'store'])->name('catalog-items.store');
+
+    Route::get('approval-rules', [ApprovalRuleController::class, 'index'])->name('approval-rules.index');
+    Route::post('approval-rules', [ApprovalRuleController::class, 'store'])->name('approval-rules.store');
+    Route::delete('approval-rules/{approvalRule}', [ApprovalRuleController::class, 'destroy'])->name('approval-rules.destroy');
+});
+
+require __DIR__.'/settings.php';
