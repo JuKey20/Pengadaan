@@ -1,0 +1,36 @@
+# Cursor / Grok Build Commit Message Rules — Proyek Pengadaan
+
+When generating a Git commit message (including via the Source Control "Generate Commit Message" button), you MUST strictly follow the Pengadaan project commit format.
+
+## Required Format (Single First Line, Plain Text Only)
+<Tipe> (<Modul>): <Ringkasan singkat Bahasa Indonesia, 3-72 karakter>
+
+## Official Validation Regex (First Line MUST Match)
+^(Feat|Fix|Refactor|Style|DB|Perf|Test|Docs|Chore|Build) \([A-Za-z0-9 &\/_-]+\): .{3,72}$
+
+## Strict Rules
+1. Output raw commit message text only — no markdown fences, no quotes, no commentary.
+2. <Tipe> MUST be one of these exact Title Case values:
+   Feat, Fix, Refactor, Style, DB, Perf, Test, Docs, Chore, Build
+3. Put EXACTLY ONE space between <Tipe> and (<Modul>).
+   - Correct: `Refactor (DB): Rapikan kolom tabel dan controller`
+   - Wrong: `refactor(db): ...` or `refactor: ...`
+4. <Modul> MUST be a concise module name, preferably from:
+   Auth, Onboarding, Tenant, Departemen, Anggaran, Vendor, Katalog, Aturan, PR, Approval, PO, GRN, Invoice, Match, Tim, Pengaturan, Billing, Dasbor, UI, Tema, DB, Skema, PRD, Rules, CI.
+5. <Ringkasan> MUST be in clear Bahasa Indonesia, 3 to 72 characters long, start with a capital letter, and have no trailing period.
+6. Never output vague messages like `update`, `fix`, `wip`, or lowercase conventional commits.
+
+## Valid Examples
+- Feat (PR): Tambah opsi tipe pembelian barang dan jasa
+- Fix (Anggaran): Perbaiki rollback dana saat PR ditolak
+- Refactor (UI): Ekstrak komponen FormDialog reusable
+- Style (Tema): Terapkan Swiss Editorial Ledger dan radius 8px
+- DB (Tim): Tambah tabel org_invites untuk undangan email
+- Perf (Dasbor): Tambah eager loading relasi departemen
+- Test (Skema): Tambah penjaga otomatis panjang kolom 12 karakter
+- Docs (PRD): Tambah standar tema visual dan aturan commit
+- Chore (Rules): Tambah aturan commit otomatis untuk Cursor
+- Build (Vite): Sesuaikan konfigurasi build produksi
+
+## Other Project Standards
+Follow `AGENTS.md` and `.agents/rules/commit-convention.md` for all coding, database (<= 12 chars), anti-N+1, and UI standards.
