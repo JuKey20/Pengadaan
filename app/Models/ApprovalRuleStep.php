@@ -3,20 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $approval_rule_id
- * @property int $step_order
- * @property string $approver_type
- * @property int|null $approver_user_id
+ * @property int $rule_id
+ * @property int $step_no
+ * @property string $aprv_type
+ * @property int|null $aprv_uid
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['approval_rule_id', 'step_order', 'approver_type', 'approver_user_id'])]
+#[Table('aprv_steps')]
+#[Fillable(['rule_id', 'step_no', 'aprv_type', 'aprv_uid'])]
 class ApprovalRuleStep extends Model
 {
     /**
@@ -25,7 +27,7 @@ class ApprovalRuleStep extends Model
     protected function casts(): array
     {
         return [
-            'step_order' => 'integer',
+            'step_no' => 'integer',
         ];
     }
 
@@ -34,7 +36,7 @@ class ApprovalRuleStep extends Model
      */
     public function rule(): BelongsTo
     {
-        return $this->belongsTo(ApprovalRule::class, 'approval_rule_id');
+        return $this->belongsTo(ApprovalRule::class, 'rule_id');
     }
 
     /**
@@ -42,6 +44,6 @@ class ApprovalRuleStep extends Model
      */
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'approver_user_id');
+        return $this->belongsTo(User::class, 'aprv_uid');
     }
 }

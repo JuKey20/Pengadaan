@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -11,29 +12,19 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
- * @property int|null $actor_user_id
- * @property string $actor_label
+ * @property int $org_id
+ * @property int|null $actor_uid
+ * @property string $actor_lbl
  * @property string $event
- * @property string $auditable_type
- * @property int $auditable_id
- * @property array<string, mixed>|null $old_values_json
- * @property array<string, mixed>|null $new_values_json
- * @property string|null $ip_address
+ * @property string $aud_type
+ * @property int $aud_id
+ * @property array<string, mixed>|null $old_json
+ * @property array<string, mixed>|null $new_json
+ * @property string|null $ip_addr
  * @property Carbon $created_at
  */
-#[Fillable([
-    'organization_id',
-    'actor_user_id',
-    'actor_label',
-    'event',
-    'auditable_type',
-    'auditable_id',
-    'old_values_json',
-    'new_values_json',
-    'ip_address',
-    'created_at',
-])]
+#[Table('audit_logs')]
+#[Fillable(['org_id', 'actor_uid', 'actor_lbl', 'event', 'aud_type', 'aud_id', 'old_json', 'new_json', 'ip_addr', 'created_at'])]
 class AuditLog extends Model
 {
     use BelongsToOrganization;
@@ -46,8 +37,8 @@ class AuditLog extends Model
     protected function casts(): array
     {
         return [
-            'old_values_json' => 'array',
-            'new_values_json' => 'array',
+            'old_json' => 'array',
+            'new_json' => 'array',
             'created_at' => 'datetime',
         ];
     }
@@ -57,7 +48,7 @@ class AuditLog extends Model
      */
     public function actor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'actor_user_id');
+        return $this->belongsTo(User::class, 'actor_uid');
     }
 
     /**
@@ -65,6 +56,6 @@ class AuditLog extends Model
      */
     public function auditable(): MorphTo
     {
-        return $this->morphTo();
+        return $this->morphTo(null, 'aud_type', 'aud_id');
     }
 }

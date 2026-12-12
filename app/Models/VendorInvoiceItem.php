@@ -3,22 +3,24 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $vendor_invoice_id
- * @property int|null $purchase_order_item_id
+ * @property int $inv_id
+ * @property int|null $po_item_id
  * @property string $item_name
- * @property string $quantity_billed
- * @property string $unit_price_billed
+ * @property string $qty_bill
+ * @property string $unit_price
  * @property string $line_total
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['vendor_invoice_id', 'purchase_order_item_id', 'item_name', 'quantity_billed', 'unit_price_billed', 'line_total'])]
+#[Table('inv_items')]
+#[Fillable(['inv_id', 'po_item_id', 'item_name', 'qty_bill', 'unit_price', 'line_total'])]
 class VendorInvoiceItem extends Model
 {
     /**
@@ -27,8 +29,8 @@ class VendorInvoiceItem extends Model
     protected function casts(): array
     {
         return [
-            'quantity_billed' => 'decimal:4',
-            'unit_price_billed' => 'decimal:2',
+            'qty_bill' => 'decimal:4',
+            'unit_price' => 'decimal:2',
             'line_total' => 'decimal:2',
         ];
     }
@@ -38,7 +40,7 @@ class VendorInvoiceItem extends Model
      */
     public function vendorInvoice(): BelongsTo
     {
-        return $this->belongsTo(VendorInvoice::class);
+        return $this->belongsTo(VendorInvoice::class, 'inv_id');
     }
 
     /**
@@ -46,6 +48,6 @@ class VendorInvoiceItem extends Model
      */
     public function purchaseOrderItem(): BelongsTo
     {
-        return $this->belongsTo(PurchaseOrderItem::class);
+        return $this->belongsTo(PurchaseOrderItem::class, 'po_item_id');
     }
 }

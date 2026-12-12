@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,15 +13,16 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
+ * @property int $org_id
  * @property string $code
  * @property string $name
- * @property int|null $manager_user_id
+ * @property int|null $mgr_id
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['organization_id', 'code', 'name', 'manager_user_id', 'is_active'])]
+#[Table('depts')]
+#[Fillable(['org_id', 'code', 'name', 'mgr_id', 'is_active'])]
 class Department extends Model
 {
     use BelongsToOrganization;
@@ -40,7 +42,7 @@ class Department extends Model
      */
     public function manager(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'manager_user_id');
+        return $this->belongsTo(User::class, 'mgr_id');
     }
 
     /**
@@ -48,8 +50,8 @@ class Department extends Model
      */
     public function managers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'department_managers')
-            ->withPivot(['organization_id'])
+        return $this->belongsToMany(User::class, 'dept_mgrs', 'dept_id', 'user_id')
+            ->withPivot(['org_id'])
             ->withTimestamps();
     }
 
@@ -58,7 +60,7 @@ class Department extends Model
      */
     public function budgets(): HasMany
     {
-        return $this->hasMany(Budget::class);
+        return $this->hasMany(Budget::class, 'dept_id');
     }
 
     /**
@@ -66,6 +68,6 @@ class Department extends Model
      */
     public function purchaseRequests(): HasMany
     {
-        return $this->hasMany(PurchaseRequest::class);
+        return $this->hasMany(PurchaseRequest::class, 'dept_id');
     }
 }

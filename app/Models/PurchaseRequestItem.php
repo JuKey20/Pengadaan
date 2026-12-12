@@ -3,24 +3,26 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $purchase_request_id
- * @property int|null $catalog_item_id
+ * @property int $pr_id
+ * @property int|null $item_id
  * @property string $item_name
- * @property string|null $description
+ * @property string|null $desc
  * @property string $unit
- * @property string $quantity
- * @property string $estimated_unit_price
+ * @property string $qty
+ * @property string $unit_price
  * @property string $line_total
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['purchase_request_id', 'catalog_item_id', 'item_name', 'description', 'unit', 'quantity', 'estimated_unit_price', 'line_total'])]
+#[Table('pr_items')]
+#[Fillable(['pr_id', 'item_id', 'item_name', 'desc', 'unit', 'qty', 'unit_price', 'line_total'])]
 class PurchaseRequestItem extends Model
 {
     /**
@@ -29,8 +31,8 @@ class PurchaseRequestItem extends Model
     protected function casts(): array
     {
         return [
-            'quantity' => 'decimal:4',
-            'estimated_unit_price' => 'decimal:2',
+            'qty' => 'decimal:4',
+            'unit_price' => 'decimal:2',
             'line_total' => 'decimal:2',
         ];
     }
@@ -40,7 +42,7 @@ class PurchaseRequestItem extends Model
      */
     public function purchaseRequest(): BelongsTo
     {
-        return $this->belongsTo(PurchaseRequest::class);
+        return $this->belongsTo(PurchaseRequest::class, 'pr_id');
     }
 
     /**
@@ -48,6 +50,6 @@ class PurchaseRequestItem extends Model
      */
     public function catalogItem(): BelongsTo
     {
-        return $this->belongsTo(CatalogItem::class);
+        return $this->belongsTo(CatalogItem::class, 'item_id');
     }
 }

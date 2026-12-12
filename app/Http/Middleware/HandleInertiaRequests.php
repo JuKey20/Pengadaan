@@ -30,7 +30,7 @@ class HandleInertiaRequests extends Middleware
         $availableOrganizations = [];
         if ($user !== null) {
             $memberships = $user->memberships()
-                ->with('organization:id,ulid,name,default_currency')
+                ->with('organization:id,ulid,name,currency')
                 ->where('is_active', true)
                 ->get();
 
@@ -42,7 +42,7 @@ class HandleInertiaRequests extends Middleware
                         'id' => $org->id,
                         'ulid' => $org->ulid,
                         'name' => $org->name,
-                        'default_currency' => $org->default_currency,
+                        'default_currency' => $org->currency,
                         'role' => $member->role->value,
                     ];
                 }
@@ -65,20 +65,23 @@ class HandleInertiaRequests extends Middleware
                 'ulid' => $organization->ulid,
                 'name' => $organization->name,
                 'slug' => $organization->slug,
-                'default_currency' => $organization->default_currency,
-                'default_locale' => $organization->default_locale,
-                'tax_label' => $organization->tax_label,
-                'default_tax_rate' => (float) $organization->default_tax_rate,
-                'budget_enforcement_mode' => $organization->budget_enforcement_mode,
+                'logo_path' => $organization->logo_path,
+                'default_currency' => $organization->currency,
+                'default_locale' => $organization->locale,
+                'tax_label' => $organization->tax_lbl,
+                'default_tax_rate' => (float) $organization->tax_pct,
+                'budget_enforcement_mode' => $organization->budget_mode,
+                'invoice_tolerance_percent' => (float) $organization->tol_pct,
                 'is_demo' => $organization->is_demo,
-                'trial_ends_at' => $organization->trial_ends_at?->toIso8601String(),
-                'trial_days_left' => $organization->trial_ends_at && $organization->trial_ends_at->isFuture()
-                    ? (int) ceil(now()->diffInHours($organization->trial_ends_at) / 24)
+                'trial_ends_at' => $organization->trial_end?->toIso8601String(),
+                'trial_days_left' => $organization->trial_end && $organization->trial_end->isFuture()
+                    ? (int) ceil(now()->diffInHours($organization->trial_end) / 24)
                     : 0,
                 'role' => $membership?->role->value,
                 'permissions' => [
                     'can_manage_master_data' => $membership?->role->canManageMasterData() ?? false,
                     'can_manage_approval_rules' => $membership?->role->canManageApprovalRules() ?? false,
+                    'can_manage_organization' => $membership?->role->canManageOrganization() ?? false,
                     'can_approve' => $membership?->role->canApprove() ?? false,
                     'can_manage_finance' => $membership?->role->canManageFinance() ?? false,
                 ],

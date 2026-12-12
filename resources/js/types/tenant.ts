@@ -1,6 +1,7 @@
 export type TenantPermissions = {
     can_manage_master_data: boolean;
     can_manage_approval_rules: boolean;
+    can_manage_organization: boolean;
     can_approve: boolean;
     can_manage_finance: boolean;
 };
@@ -10,11 +11,13 @@ export type TenantInfo = {
     ulid: string;
     name: string;
     slug: string;
+    logo_path: string | null;
     default_currency: string;
     default_locale: 'id' | 'en';
     tax_label: string;
     default_tax_rate: number;
     budget_enforcement_mode: 'warn' | 'block';
+    invoice_tolerance_percent: number;
     is_demo: boolean;
     trial_ends_at: string | null;
     trial_days_left: number;

@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+php "$(dirname "$0")/../scripts/validate-commit-msg.php" "$1"

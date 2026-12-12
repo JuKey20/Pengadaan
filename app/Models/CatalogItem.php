@@ -5,35 +5,37 @@ namespace App\Models;
 use App\Enums\PurchaseType;
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
+ * @property int $org_id
  * @property string|null $sku
  * @property string $name
- * @property string|null $description
+ * @property string|null $desc
  * @property string $unit
- * @property PurchaseType $purchase_type
- * @property int|null $default_vendor_id
+ * @property PurchaseType $buy_type
+ * @property int|null $vendor_id
  * @property string $currency
- * @property string $last_unit_price
+ * @property string $last_price
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+#[Table('items')]
 #[Fillable([
-    'organization_id',
+    'org_id',
     'sku',
     'name',
-    'description',
+    'desc',
     'unit',
-    'purchase_type',
-    'default_vendor_id',
+    'buy_type',
+    'vendor_id',
     'currency',
-    'last_unit_price',
+    'last_price',
     'is_active',
 ])]
 class CatalogItem extends Model
@@ -46,8 +48,8 @@ class CatalogItem extends Model
     protected function casts(): array
     {
         return [
-            'purchase_type' => PurchaseType::class,
-            'last_unit_price' => 'decimal:2',
+            'buy_type' => PurchaseType::class,
+            'last_price' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }
@@ -57,6 +59,6 @@ class CatalogItem extends Model
      */
     public function defaultVendor(): BelongsTo
     {
-        return $this->belongsTo(Vendor::class, 'default_vendor_id');
+        return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 }

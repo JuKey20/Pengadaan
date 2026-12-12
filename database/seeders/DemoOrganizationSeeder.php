@@ -83,20 +83,20 @@ class DemoOrganizationSeeder extends Seeder
             ['slug' => 'kopi-nusantara-ops'],
             [
                 'name' => 'PT Kopi Nusantara Ops',
-                'default_currency' => 'IDR',
-                'default_locale' => 'id',
-                'tax_label' => 'PPN',
-                'default_tax_rate' => 11.00,
-                'po_prefix' => 'PO',
-                'po_next_number' => 2,
-                'pr_prefix' => 'PR',
-                'pr_next_number' => 3,
-                'grn_prefix' => 'GRN',
-                'grn_next_number' => 2,
-                'budget_enforcement_mode' => 'warn',
-                'invoice_tolerance_percent' => 1.00,
+                'currency' => 'IDR',
+                'locale' => 'id',
+                'tax_lbl' => 'PPN',
+                'tax_pct' => 11.00,
+                'po_pfx' => 'PO',
+                'po_seq' => 2,
+                'pr_pfx' => 'PR',
+                'pr_seq' => 3,
+                'grn_pfx' => 'GRN',
+                'grn_seq' => 2,
+                'budget_mode' => 'warn',
+                'tol_pct' => 1.00,
                 'is_demo' => true,
-                'trial_ends_at' => now()->addDays(14),
+                'trial_end' => now()->addDays(14),
             ]
         );
 
@@ -106,23 +106,23 @@ class DemoOrganizationSeeder extends Seeder
         $tenant->runAs($org, function () use ($org, $owner, $finance, $manager, $requester): void {
             $opsDept = Department::firstOrCreate(
                 ['code' => 'OPS'],
-                ['name' => 'Operasional Cabang', 'manager_user_id' => $manager->id, 'is_active' => true]
+                ['name' => 'Operasional Cabang', 'mgr_id' => $manager->id, 'is_active' => true]
             );
             $kitchenDept = Department::firstOrCreate(
                 ['code' => 'CKT'],
-                ['name' => 'Central Kitchen', 'manager_user_id' => $manager->id, 'is_active' => true]
+                ['name' => 'Central Kitchen', 'mgr_id' => $manager->id, 'is_active' => true]
             );
             $mktDept = Department::firstOrCreate(
                 ['code' => 'MKT'],
-                ['name' => 'Marketing & Branding', 'manager_user_id' => $owner->id, 'is_active' => true]
+                ['name' => 'Marketing & Branding', 'mgr_id' => $owner->id, 'is_active' => true]
             );
             $itDept = Department::firstOrCreate(
                 ['code' => 'ITG'],
-                ['name' => 'IT & General Affairs', 'manager_user_id' => $finance->id, 'is_active' => true]
+                ['name' => 'IT & General Affairs', 'mgr_id' => $finance->id, 'is_active' => true]
             );
 
-            $opsDept->managers()->syncWithoutDetaching([$manager->id => ['organization_id' => $org->id]]);
-            $kitchenDept->managers()->syncWithoutDetaching([$manager->id => ['organization_id' => $org->id]]);
+            $opsDept->managers()->syncWithoutDetaching([$manager->id => ['org_id' => $org->id]]);
+            $kitchenDept->managers()->syncWithoutDetaching([$manager->id => ['org_id' => $org->id]]);
 
             $members = [
                 [$owner, $opsDept, OrganizationRole::Owner, '628110000001'],
@@ -133,17 +133,17 @@ class DemoOrganizationSeeder extends Seeder
 
             foreach ($members as [$user, $dept, $role, $wa]) {
                 OrganizationMember::updateOrCreate(
-                    ['organization_id' => $org->id, 'user_id' => $user->id],
+                    ['org_id' => $org->id, 'user_id' => $user->id],
                     [
-                        'department_id' => $dept->id,
+                        'dept_id' => $dept->id,
                         'role' => $role,
-                        'whatsapp_number' => $wa,
+                        'wa_phone' => $wa,
                         'is_active' => true,
                     ]
                 );
 
-                if (! $user->current_organization_id) {
-                    $user->forceFill(['current_organization_id' => $org->id])->save();
+                if (! $user->curr_org_id) {
+                    $user->forceFill(['curr_org_id' => $org->id])->save();
                 }
             }
 
@@ -153,14 +153,14 @@ class DemoOrganizationSeeder extends Seeder
             foreach ([[$opsDept, 45000000], [$kitchenDept, 85000000], [$mktDept, 25000000], [$itDept, 30000000]] as [$dept, $amount]) {
                 Budget::firstOrCreate(
                     [
-                        'department_id' => $dept->id,
+                        'dept_id' => $dept->id,
                         'period_type' => 'monthly',
-                        'period_start' => $monthStart,
-                        'period_end' => $monthEnd,
+                        'start_dt' => $monthStart,
+                        'end_dt' => $monthEnd,
                     ],
                     [
                         'currency' => 'IDR',
-                        'allocated_amount' => $amount,
+                        'alloc_amt' => $amount,
                     ]
                 );
             }
@@ -169,15 +169,15 @@ class DemoOrganizationSeeder extends Seeder
                 ['code' => 'VND-001'],
                 [
                     'name' => 'CV Gayo Roastery Mandiri',
-                    'contact_name' => 'Hendra Wijaya',
+                    'pic_name' => 'Hendra Wijaya',
                     'email' => 'order@gayoroastery.example',
-                    'whatsapp_number' => '6281234567890',
+                    'wa_phone' => '6281234567890',
                     'address' => 'Jl. Raya Kemang No. 42, Jakarta Selatan',
                     'tax_id' => '01.234.567.8-012.000',
                     'bank_name' => 'BCA',
-                    'bank_account_number' => '1234567890',
-                    'bank_account_holder' => 'CV Gayo Roastery Mandiri',
-                    'payment_terms_days' => 14,
+                    'bank_acct' => '1234567890',
+                    'bank_hold' => 'CV Gayo Roastery Mandiri',
+                    'pay_days' => 14,
                 ]
             );
 
@@ -185,11 +185,11 @@ class DemoOrganizationSeeder extends Seeder
                 ['code' => 'VND-002'],
                 [
                     'name' => 'PT Kemas Prima Indonesia',
-                    'contact_name' => 'Rina Kusuma',
+                    'pic_name' => 'Rina Kusuma',
                     'email' => 'sales@kemasprima.example',
-                    'whatsapp_number' => '6281298765432',
+                    'wa_phone' => '6281298765432',
                     'address' => 'Kawasan Industri Jababeka, Cikarang',
-                    'payment_terms_days' => 30,
+                    'pay_days' => 30,
                 ]
             );
 
@@ -198,10 +198,10 @@ class DemoOrganizationSeeder extends Seeder
                 [
                     'name' => 'Paper Cup 16oz Double Wall (Logo)',
                     'unit' => 'dus',
-                    'purchase_type' => PurchaseType::Goods,
-                    'default_vendor_id' => $packagingVendor->id,
+                    'buy_type' => PurchaseType::Goods,
+                    'vendor_id' => $packagingVendor->id,
                     'currency' => 'IDR',
-                    'last_unit_price' => 380000,
+                    'last_price' => 380000,
                 ]
             );
 
@@ -210,10 +210,10 @@ class DemoOrganizationSeeder extends Seeder
                 [
                     'name' => 'Arabika Gayo Roasted Medium 1kg',
                     'unit' => 'kg',
-                    'purchase_type' => PurchaseType::Goods,
-                    'default_vendor_id' => $roasterVendor->id,
+                    'buy_type' => PurchaseType::Goods,
+                    'vendor_id' => $roasterVendor->id,
                     'currency' => 'IDR',
-                    'last_unit_price' => 180000,
+                    'last_price' => 180000,
                 ]
             );
 
@@ -222,199 +222,199 @@ class DemoOrganizationSeeder extends Seeder
                 [
                     'name' => 'Servis & Cuci AC Berkala Outlet',
                     'unit' => 'unit',
-                    'purchase_type' => PurchaseType::Service,
+                    'buy_type' => PurchaseType::Service,
                     'currency' => 'IDR',
-                    'last_unit_price' => 150000,
+                    'last_price' => 150000,
                 ]
             );
 
             $ruleSmall = ApprovalRule::firstOrCreate(
                 ['name' => 'Persetujuan Standar (< Rp 5 Juta)'],
                 [
-                    'department_id' => null,
-                    'min_amount' => 0,
-                    'max_amount' => 5000000,
+                    'dept_id' => null,
+                    'min_amt' => 0,
+                    'max_amt' => 5000000,
                     'priority' => 10,
                     'is_active' => true,
                 ]
             );
             ApprovalRuleStep::firstOrCreate(
-                ['approval_rule_id' => $ruleSmall->id, 'step_order' => 1],
-                ['approver_type' => 'department_manager']
+                ['rule_id' => $ruleSmall->id, 'step_no' => 1],
+                ['aprv_type' => 'department_manager']
             );
 
             $ruleLarge = ApprovalRule::firstOrCreate(
                 ['name' => 'Persetujuan Besar (>= Rp 5 Juta)'],
                 [
-                    'department_id' => null,
-                    'min_amount' => 5000000,
-                    'max_amount' => null,
+                    'dept_id' => null,
+                    'min_amt' => 5000000,
+                    'max_amt' => null,
                     'priority' => 20,
                     'is_active' => true,
                 ]
             );
             ApprovalRuleStep::firstOrCreate(
-                ['approval_rule_id' => $ruleLarge->id, 'step_order' => 1],
-                ['approver_type' => 'department_manager']
+                ['rule_id' => $ruleLarge->id, 'step_no' => 1],
+                ['aprv_type' => 'department_manager']
             );
             ApprovalRuleStep::firstOrCreate(
-                ['approval_rule_id' => $ruleLarge->id, 'step_order' => 2],
-                ['approver_type' => 'role_finance']
+                ['rule_id' => $ruleLarge->id, 'step_no' => 2],
+                ['aprv_type' => 'role_finance']
             );
 
             $prPending = PurchaseRequest::firstOrCreate(
-                ['pr_number' => 'PR-2026-0001'],
+                ['pr_no' => 'PR-2026-0001'],
                 [
-                    'requester_id' => $requester->id,
-                    'department_id' => $kitchenDept->id,
-                    'suggested_vendor_id' => $packagingVendor->id,
-                    'purchase_type' => PurchaseType::Goods,
+                    'req_uid' => $requester->id,
+                    'dept_id' => $kitchenDept->id,
+                    'vendor_id' => $packagingVendor->id,
+                    'buy_type' => PurchaseType::Goods,
                     'title' => 'Restock Cup 16oz & Tutup Lid Cabang Selatan',
-                    'justification' => 'Stok cup tinggal cukup untuk 5 hari operasional.',
-                    'needed_by_date' => now()->addDays(5)->toDateString(),
+                    'reason' => 'Stok cup tinggal cukup untuk 5 hari operasional.',
+                    'need_dt' => now()->addDays(5)->toDateString(),
                     'currency' => 'IDR',
                     'subtotal' => 7500000,
-                    'tax_rate' => 11.00,
-                    'tax_amount' => 825000,
-                    'total_amount' => 8325000,
+                    'tax_pct' => 11.00,
+                    'tax_amt' => 825000,
+                    'total_amt' => 8325000,
                     'status' => PurchaseRequestStatus::PendingApproval,
-                    'submitted_at' => now()->subHours(4),
+                    'submit_at' => now()->subHours(4),
                 ]
             );
 
             if ($prPending->items()->count() === 0) {
                 PurchaseRequestItem::create([
-                    'purchase_request_id' => $prPending->id,
-                    'catalog_item_id' => $cupCatalog->id,
+                    'pr_id' => $prPending->id,
+                    'item_id' => $cupCatalog->id,
                     'item_name' => $cupCatalog->name,
                     'unit' => 'dus',
-                    'quantity' => 15,
-                    'estimated_unit_price' => 380000,
+                    'qty' => 15,
+                    'unit_price' => 380000,
                     'line_total' => 5700000,
                 ]);
                 PurchaseRequestItem::create([
-                    'purchase_request_id' => $prPending->id,
+                    'pr_id' => $prPending->id,
                     'item_name' => 'Flat Lid 16oz Food Grade',
                     'unit' => 'dus',
-                    'quantity' => 15,
-                    'estimated_unit_price' => 120000,
+                    'qty' => 15,
+                    'unit_price' => 120000,
                     'line_total' => 1800000,
                 ]);
             }
 
             ApprovalStep::firstOrCreate(
-                ['purchase_request_id' => $prPending->id, 'step_order' => 1],
-                ['approver_user_id' => $manager->id, 'status' => 'pending']
+                ['pr_id' => $prPending->id, 'step_no' => 1],
+                ['aprv_uid' => $manager->id, 'status' => 'pending']
             );
             ApprovalStep::firstOrCreate(
-                ['purchase_request_id' => $prPending->id, 'step_order' => 2],
-                ['approver_user_id' => $finance->id, 'status' => 'pending']
+                ['pr_id' => $prPending->id, 'step_no' => 2],
+                ['aprv_uid' => $finance->id, 'status' => 'pending']
             );
 
             $prConverted = PurchaseRequest::firstOrCreate(
-                ['pr_number' => 'PR-2026-0002'],
+                ['pr_no' => 'PR-2026-0002'],
                 [
-                    'requester_id' => $requester->id,
-                    'department_id' => $kitchenDept->id,
-                    'suggested_vendor_id' => $roasterVendor->id,
-                    'purchase_type' => PurchaseType::Goods,
+                    'req_uid' => $requester->id,
+                    'dept_id' => $kitchenDept->id,
+                    'vendor_id' => $roasterVendor->id,
+                    'buy_type' => PurchaseType::Goods,
                     'title' => 'Pengadaan Biji Kopi Arabika Gayo Batch Bulanan',
-                    'justification' => 'Kebutuhan produksi espresso semua cabang bulan ini.',
-                    'needed_by_date' => now()->addDays(2)->toDateString(),
+                    'reason' => 'Kebutuhan produksi espresso semua cabang bulan ini.',
+                    'need_dt' => now()->addDays(2)->toDateString(),
                     'currency' => 'IDR',
                     'subtotal' => 18000000,
-                    'tax_rate' => 11.00,
-                    'tax_amount' => 1980000,
-                    'total_amount' => 19980000,
+                    'tax_pct' => 11.00,
+                    'tax_amt' => 1980000,
+                    'total_amt' => 19980000,
                     'status' => PurchaseRequestStatus::ConvertedToPo,
-                    'submitted_at' => now()->subDays(4),
-                    'approved_at' => now()->subDays(3),
+                    'submit_at' => now()->subDays(4),
+                    'aprv_at' => now()->subDays(3),
                 ]
             );
 
             $po = PurchaseOrder::firstOrCreate(
-                ['po_number' => 'PO-2026-0001'],
+                ['po_no' => 'PO-2026-0001'],
                 [
-                    'purchase_request_id' => $prConverted->id,
+                    'pr_id' => $prConverted->id,
                     'vendor_id' => $roasterVendor->id,
-                    'department_id' => $kitchenDept->id,
-                    'issued_by_user_id' => $finance->id,
-                    'purchase_type' => PurchaseType::Goods,
+                    'dept_id' => $kitchenDept->id,
+                    'issuer_uid' => $finance->id,
+                    'buy_type' => PurchaseType::Goods,
                     'currency' => 'IDR',
                     'subtotal' => 18000000,
-                    'tax_rate' => 11.00,
-                    'tax_amount' => 1980000,
-                    'total_amount' => 19980000,
-                    'payment_terms_days' => 14,
-                    'shipping_address' => 'Central Kitchen Jl. Kemang Timur No. 18, Jakarta',
+                    'tax_pct' => 11.00,
+                    'tax_amt' => 1980000,
+                    'total_amt' => 19980000,
+                    'pay_days' => 14,
+                    'ship_addr' => 'Central Kitchen Jl. Kemang Timur No. 18, Jakarta',
                     'status' => PurchaseOrderStatus::PartiallyReceived,
                     'sent_at' => now()->subDays(3),
-                    'vendor_confirmed_at' => now()->subDays(2),
-                    'vendor_eta_date' => now()->addDay()->toDateString(),
+                    'v_conf_at' => now()->subDays(2),
+                    'v_eta_dt' => now()->addDay()->toDateString(),
                 ]
             );
 
             $poItem = $po->items()->first() ?? PurchaseOrderItem::create([
-                'purchase_order_id' => $po->id,
-                'catalog_item_id' => $beanCatalog->id,
+                'po_id' => $po->id,
+                'item_id' => $beanCatalog->id,
                 'item_name' => $beanCatalog->name,
                 'unit' => 'kg',
-                'quantity_ordered' => 100,
-                'quantity_received' => 80,
+                'qty_ord' => 100,
+                'qty_rcv' => 80,
                 'unit_price' => 180000,
                 'line_total' => 18000000,
             ]);
 
             $grn = GoodsReceipt::firstOrCreate(
-                ['grn_number' => 'GRN-2026-0001'],
+                ['grn_no' => 'GRN-2026-0001'],
                 [
-                    'purchase_order_id' => $po->id,
-                    'received_by_user_id' => $requester->id,
-                    'received_at' => now()->subDay(),
-                    'delivery_note_number' => 'SJ-GRM-8821',
+                    'po_id' => $po->id,
+                    'rcv_uid' => $requester->id,
+                    'rcv_at' => now()->subDay(),
+                    'sj_no' => 'SJ-GRM-8821',
                     'notes' => 'Diterima 80kg, sisa 20kg menyusul pengiriman kedua.',
                 ]
             );
 
             if ($grn->items()->count() === 0) {
                 GoodsReceiptItem::create([
-                    'goods_receipt_id' => $grn->id,
-                    'purchase_order_item_id' => $poItem->id,
-                    'quantity_received' => 80,
-                    'condition_notes' => 'Kemasan baik dan tersegel',
+                    'grn_id' => $grn->id,
+                    'po_item_id' => $poItem->id,
+                    'qty_rcv' => 80,
+                    'cond_note' => 'Kemasan baik dan tersegel',
                 ]);
             }
 
             $invoice = VendorInvoice::firstOrCreate(
-                ['vendor_id' => $roasterVendor->id, 'invoice_number' => 'INV-GRM-2026-041'],
+                ['vendor_id' => $roasterVendor->id, 'inv_no' => 'INV-GRM-2026-041'],
                 [
-                    'purchase_order_id' => $po->id,
-                    'invoice_date' => now()->toDateString(),
-                    'due_date' => now()->addDays(14)->toDateString(),
+                    'po_id' => $po->id,
+                    'inv_dt' => now()->toDateString(),
+                    'due_dt' => now()->addDays(14)->toDateString(),
                     'currency' => 'IDR',
                     'subtotal' => 18500000,
-                    'tax_amount' => 2035000,
-                    'total_amount' => 20535000,
-                    'submitted_by' => 'vendor_magic_link',
-                    'match_status' => InvoiceMatchStatus::VarianceDetected,
-                    'match_summary_json' => [
+                    'tax_amt' => 2035000,
+                    'total_amt' => 20535000,
+                    'src_type' => 'vendor_magic_link',
+                    'match_stat' => InvoiceMatchStatus::VarianceDetected,
+                    'match_json' => [
                         'issues' => ['qty_overbilled', 'price_mismatch'],
                         'ordered_qty' => 100,
                         'received_qty' => 80,
                         'billed_qty' => 100,
                         'price_variance_percent' => 2.78,
                     ],
-                    'payment_status' => PaymentStatus::Unpaid,
+                    'pay_stat' => PaymentStatus::Unpaid,
                 ]
             );
 
             if ($invoice->items()->count() === 0) {
                 VendorInvoiceItem::create([
-                    'vendor_invoice_id' => $invoice->id,
-                    'purchase_order_item_id' => $poItem->id,
+                    'inv_id' => $invoice->id,
+                    'po_item_id' => $poItem->id,
                     'item_name' => $beanCatalog->name,
-                    'quantity_billed' => 100,
-                    'unit_price_billed' => 185000,
+                    'qty_bill' => 100,
+                    'unit_price' => 185000,
                     'line_total' => 18500000,
                 ]);
             }
@@ -422,35 +422,35 @@ class DemoOrganizationSeeder extends Seeder
             $growthPlan = Plan::where('code', 'growth')->first();
             if ($growthPlan) {
                 Subscription::firstOrCreate(
-                    ['organization_id' => $org->id, 'status' => 'trialing'],
+                    ['org_id' => $org->id, 'status' => 'trialing'],
                     [
                         'plan_id' => $growthPlan->id,
                         'gateway' => 'sandbox',
                         'currency' => 'IDR',
-                        'trial_ends_at' => $org->trial_ends_at,
-                        'current_period_start' => now(),
-                        'current_period_end' => $org->trial_ends_at,
+                        'trial_end' => $org->trial_end,
+                        'start_at' => now(),
+                        'end_at' => $org->trial_end,
                     ]
                 );
             }
 
             if (AuditLog::count() === 0) {
                 AuditLog::create([
-                    'actor_user_id' => $requester->id,
-                    'actor_label' => $requester->name,
+                    'actor_uid' => $requester->id,
+                    'actor_lbl' => $requester->name,
                     'event' => 'pr.submitted',
-                    'auditable_type' => PurchaseRequest::class,
-                    'auditable_id' => $prPending->id,
-                    'new_values_json' => ['pr_number' => $prPending->pr_number, 'total_amount' => 8325000],
+                    'aud_type' => PurchaseRequest::class,
+                    'aud_id' => $prPending->id,
+                    'new_json' => ['pr_no' => $prPending->pr_no, 'total_amt' => 8325000],
                     'created_at' => now()->subHours(4),
                 ]);
                 AuditLog::create([
-                    'actor_user_id' => null,
-                    'actor_label' => $roasterVendor->name.' (Magic Link)',
+                    'actor_uid' => null,
+                    'actor_lbl' => $roasterVendor->name.' (Magic Link)',
                     'event' => 'invoice.variance_detected',
-                    'auditable_type' => VendorInvoice::class,
-                    'auditable_id' => $invoice->id,
-                    'new_values_json' => ['invoice_number' => $invoice->invoice_number, 'issues' => ['qty_overbilled', 'price_mismatch']],
+                    'aud_type' => VendorInvoice::class,
+                    'aud_id' => $invoice->id,
+                    'new_json' => ['inv_no' => $invoice->inv_no, 'issues' => ['qty_overbilled', 'price_mismatch']],
                     'created_at' => now()->subMinutes(45),
                 ]);
             }

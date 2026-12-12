@@ -3,6 +3,11 @@ import { Plus, Wallet } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { EmptyState } from '@/components/pengadaan/empty-state';
+import { FormDialog } from '@/components/pengadaan/form-dialog';
+import { FormField } from '@/components/pengadaan/form-field';
+import { PageHeader } from '@/components/pengadaan/page-header';
+import { RadioCardGroup } from '@/components/pengadaan/radio-card-group';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,16 +17,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 
 type BudgetRow = {
@@ -92,212 +87,131 @@ export default function BudgetsIndex({
             <Head title={t('budgets.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            {t('budgets.title')}
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {t('budgets.subtitle')}
-                        </p>
-                    </div>
-
-                    {canManage && (
-                        <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button type="button">
-                                    <Plus
-                                        className="mr-1.5 size-4"
-                                        aria-hidden="true"
-                                    />
-                                    {t('budgets.add')}
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>
-                                        {t('budgets.add')}
-                                    </DialogTitle>
-                                    <DialogDescription>
-                                        {t('budgets.subtitle')}
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <form
-                                    method="POST"
-                                    action="/budgets"
-                                    onSubmit={handleSubmit}
-                                    className="space-y-4"
-                                >
-                                    <div className="space-y-2">
-                                        <Label htmlFor="budget-dept">
-                                            {t('budgets.department')}
-                                        </Label>
-                                        <select
-                                            id="budget-dept"
-                                            name="department_id"
-                                            required
-                                            value={data.department_id}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'department_id',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base"
-                                        >
-                                            {departments.map((d) => (
-                                                <option key={d.id} value={d.id}>
-                                                    [{d.code}] {d.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <fieldset className="space-y-2">
-                                        <legend className="text-sm font-medium">
-                                            {t('budgets.period_type')}
-                                        </legend>
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {(
-                                                [
-                                                    'monthly',
-                                                    'quarterly',
-                                                    'annual',
-                                                ] as const
-                                            ).map((period) => (
-                                                <label
-                                                    key={period}
-                                                    htmlFor={`period-${period}`}
-                                                    className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                                                >
-                                                    <input
-                                                        id={`period-${period}`}
-                                                        type="radio"
-                                                        name="period_type"
-                                                        value={period}
-                                                        checked={
-                                                            data.period_type ===
-                                                            period
-                                                        }
-                                                        onChange={() =>
-                                                            setData(
-                                                                'period_type',
-                                                                period,
-                                                            )
-                                                        }
-                                                        className="size-4 accent-primary"
-                                                    />
-                                                    <span>
-                                                        {t(`budgets.${period}`)}
-                                                    </span>
-                                                </label>
-                                            ))}
-                                        </div>
-                                    </fieldset>
-
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="period-start">
-                                                {t('budgets.period_start')}
-                                            </Label>
-                                            <Input
-                                                id="period-start"
-                                                name="period_start"
-                                                type="date"
-                                                required
-                                                value={data.period_start}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'period_start',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="min-h-11 text-base"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="period-end">
-                                                {t('budgets.period_end')}
-                                            </Label>
-                                            <Input
-                                                id="period-end"
-                                                name="period_end"
-                                                type="date"
-                                                required
-                                                value={data.period_end}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'period_end',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="min-h-11 text-base"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="allocated-amount">
-                                            {t('budgets.allocated')} (
-                                            {tenant?.default_currency ?? 'IDR'})
-                                        </Label>
-                                        <Input
-                                            id="allocated-amount"
-                                            name="allocated_amount"
-                                            type="text"
-                                            inputMode="decimal"
-                                            required
-                                            value={data.allocated_amount}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'allocated_amount',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            placeholder="50000000"
-                                            aria-invalid={
-                                                errors.allocated_amount
-                                                    ? 'true'
-                                                    : 'false'
-                                            }
-                                            aria-describedby={
-                                                errors.allocated_amount
-                                                    ? 'alloc-err'
-                                                    : undefined
-                                            }
-                                            className="min-h-11 text-base"
+                <PageHeader
+                    title={t('budgets.title')}
+                    subtitle={t('budgets.subtitle')}
+                    actions={
+                        canManage ? (
+                            <FormDialog
+                                open={open}
+                                onOpenChange={setOpen}
+                                title={t('budgets.add')}
+                                description={t('budgets.subtitle')}
+                                action="/budgets"
+                                onSubmit={handleSubmit}
+                                processing={processing}
+                                trigger={
+                                    <Button type="button">
+                                        <Plus
+                                            className="mr-1.5 size-4"
+                                            aria-hidden="true"
                                         />
-                                        {errors.allocated_amount && (
-                                            <p
-                                                id="alloc-err"
-                                                role="alert"
-                                                className="text-sm text-destructive"
-                                            >
-                                                {errors.allocated_amount}
-                                            </p>
-                                        )}
-                                    </div>
+                                        {t('budgets.add')}
+                                    </Button>
+                                }
+                            >
+                                <FormField
+                                    id="budget-dept"
+                                    label={t('budgets.department')}
+                                    required
+                                >
+                                    <select
+                                        id="budget-dept"
+                                        name="department_id"
+                                        required
+                                        value={data.department_id}
+                                        onChange={(e) =>
+                                            setData(
+                                                'department_id',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base"
+                                    >
+                                        {departments.map((d) => (
+                                            <option key={d.id} value={d.id}>
+                                                [{d.code}] {d.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </FormField>
 
-                                    <div className="flex justify-end gap-2 pt-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => setOpen(false)}
-                                        >
-                                            {t('common.cancel')}
-                                        </Button>
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                        >
-                                            {t('common.save')}
-                                        </Button>
-                                    </div>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
-                    )}
-                </div>
+                                <RadioCardGroup
+                                    legend={t('budgets.period_type')}
+                                    name="period_type"
+                                    columns={3}
+                                    value={data.period_type}
+                                    onChange={(val) =>
+                                        setData('period_type', val)
+                                    }
+                                    options={[
+                                        {
+                                            value: 'monthly',
+                                            label: t('budgets.monthly'),
+                                        },
+                                        {
+                                            value: 'quarterly',
+                                            label: t('budgets.quarterly'),
+                                        },
+                                        {
+                                            value: 'annual',
+                                            label: t('budgets.annual'),
+                                        },
+                                    ]}
+                                />
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <FormField
+                                        id="period-start"
+                                        name="period_start"
+                                        type="date"
+                                        label={t('budgets.period_start')}
+                                        required
+                                        value={data.period_start}
+                                        onChange={(e) =>
+                                            setData(
+                                                'period_start',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                    <FormField
+                                        id="period-end"
+                                        name="period_end"
+                                        type="date"
+                                        label={t('budgets.period_end')}
+                                        required
+                                        value={data.period_end}
+                                        onChange={(e) =>
+                                            setData(
+                                                'period_end',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+
+                                <FormField
+                                    id="allocated-amount"
+                                    name="allocated_amount"
+                                    type="text"
+                                    inputMode="decimal"
+                                    label={`${t('budgets.allocated')} (${tenant?.default_currency ?? 'IDR'})`}
+                                    required
+                                    value={data.allocated_amount}
+                                    onChange={(e) =>
+                                        setData(
+                                            'allocated_amount',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="50000000"
+                                    error={errors.allocated_amount}
+                                />
+                            </FormDialog>
+                        ) : null
+                    }
+                />
 
                 <Card>
                     <CardHeader>
@@ -314,9 +228,7 @@ export default function BudgetsIndex({
                     </CardHeader>
                     <CardContent>
                         {budgets.length === 0 ? (
-                            <p className="py-10 text-center text-sm text-muted-foreground">
-                                {t('budgets.empty')}
-                            </p>
+                            <EmptyState message={t('budgets.empty')} />
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">

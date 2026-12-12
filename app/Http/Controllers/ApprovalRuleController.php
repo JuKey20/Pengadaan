@@ -25,7 +25,7 @@ class ApprovalRuleController extends Controller
         $rules = ApprovalRule::query()
             ->with(['department:id,code,name', 'steps.approver:id,name'])
             ->orderBy('priority')
-            ->orderBy('min_amount')
+            ->orderBy('min_amt')
             ->get()
             ->map(static fn (ApprovalRule $rule): array => [
                 'id' => $rule->id,
@@ -35,14 +35,14 @@ class ApprovalRuleController extends Controller
                     'code' => $rule->department->code,
                     'name' => $rule->department->name,
                 ] : null,
-                'min_amount' => (float) $rule->min_amount,
-                'max_amount' => $rule->max_amount !== null ? (float) $rule->max_amount : null,
+                'min_amount' => (float) $rule->min_amt,
+                'max_amount' => $rule->max_amt !== null ? (float) $rule->max_amt : null,
                 'priority' => $rule->priority,
                 'is_active' => $rule->is_active,
                 'steps' => $rule->steps->map(static fn (ApprovalRuleStep $step): array => [
-                    'step_order' => $step->step_order,
-                    'approver_type' => $step->approver_type,
-                    'approver_user_id' => $step->approver_user_id,
+                    'step_order' => $step->step_no,
+                    'approver_type' => $step->aprv_type,
+                    'approver_user_id' => $step->aprv_uid,
                     'approver_name' => $step->approver?->name,
                 ])->all(),
             ])
@@ -89,7 +89,7 @@ class ApprovalRuleController extends Controller
             'department_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('departments', 'id')->where('organization_id', $organization->id),
+                Rule::exists('depts', 'id')->where('org_id', $organization->id),
             ],
             'min_amount' => ['required', 'numeric', 'min:0'],
             'max_amount' => ['nullable', 'numeric', 'gt:min_amount'],
@@ -102,9 +102,9 @@ class ApprovalRuleController extends Controller
         DB::transaction(function () use ($validated, $request): void {
             $rule = ApprovalRule::create([
                 'name' => trim((string) $validated['name']),
-                'department_id' => $validated['department_id'] ?? null,
-                'min_amount' => $validated['min_amount'],
-                'max_amount' => $validated['max_amount'] ?? null,
+                'dept_id' => $validated['department_id'] ?? null,
+                'min_amt' => $validated['min_amount'],
+                'max_amt' => $validated['max_amount'] ?? null,
                 'priority' => (int) $validated['priority'],
                 'is_active' => true,
             ]);
@@ -113,10 +113,10 @@ class ApprovalRuleController extends Controller
                 $approverType = (string) $stepData['approver_type'];
 
                 ApprovalRuleStep::create([
-                    'approval_rule_id' => $rule->id,
-                    'step_order' => $index + 1,
-                    'approver_type' => $approverType,
-                    'approver_user_id' => $approverType === 'specific_user' ? ($stepData['approver_user_id'] ?? null) : null,
+                    'rule_id' => $rule->id,
+                    'step_no' => $index + 1,
+                    'aprv_type' => $approverType,
+                    'aprv_uid' => $approverType === 'specific_user' ? ($stepData['approver_user_id'] ?? null) : null,
                 ]);
             }
 
@@ -124,7 +124,7 @@ class ApprovalRuleController extends Controller
                 event: 'approval_rule.created',
                 auditable: $rule,
                 actor: $request->user(),
-                newValues: ['name' => $rule->name, 'min_amount' => (float) $rule->min_amount],
+                newValues: ['name' => $rule->name, 'min_amt' => (float) $rule->min_amt],
             );
         });
 
@@ -136,7 +136,7 @@ class ApprovalRuleController extends Controller
         $organization = $tenantContext->organization();
         $role = $tenantContext->role();
         abort_if($organization === null || $role === null || ! $role->canManageApprovalRules(), 403);
-        abort_if($approvalRule->organization_id !== $organization->id, 404);
+        abort_if($approvalRule->org_id !== $organization->id, 404);
 
         AuditLogger::record(
             event: 'approval_rule.deleted',

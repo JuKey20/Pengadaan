@@ -4,35 +4,27 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
- * @property int $purchase_request_id
- * @property int $step_order
- * @property int $approver_user_id
+ * @property int $org_id
+ * @property int $pr_id
+ * @property int $step_no
+ * @property int $aprv_uid
  * @property string $status
- * @property string|null $decision_note
+ * @property string|null $note
  * @property Carbon|null $decided_at
- * @property string|null $decided_via
- * @property string|null $decided_ip
+ * @property string|null $via
+ * @property string|null $ip_addr
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable([
-    'organization_id',
-    'purchase_request_id',
-    'step_order',
-    'approver_user_id',
-    'status',
-    'decision_note',
-    'decided_at',
-    'decided_via',
-    'decided_ip',
-])]
+#[Table('pr_aprvs')]
+#[Fillable(['org_id', 'pr_id', 'step_no', 'aprv_uid', 'status', 'note', 'decided_at', 'via', 'ip_addr'])]
 class ApprovalStep extends Model
 {
     use BelongsToOrganization;
@@ -43,7 +35,7 @@ class ApprovalStep extends Model
     protected function casts(): array
     {
         return [
-            'step_order' => 'integer',
+            'step_no' => 'integer',
             'decided_at' => 'datetime',
         ];
     }
@@ -53,7 +45,7 @@ class ApprovalStep extends Model
      */
     public function purchaseRequest(): BelongsTo
     {
-        return $this->belongsTo(PurchaseRequest::class);
+        return $this->belongsTo(PurchaseRequest::class, 'pr_id');
     }
 
     /**
@@ -61,6 +53,6 @@ class ApprovalStep extends Model
      */
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'approver_user_id');
+        return $this->belongsTo(User::class, 'aprv_uid');
     }
 }

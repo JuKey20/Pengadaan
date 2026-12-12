@@ -23,10 +23,10 @@ class EnsureOrganizationSelected
 
         $membership = null;
 
-        if ($user->current_organization_id) {
+        if ($user->curr_org_id) {
             $membership = $user->memberships()
                 ->with('organization')
-                ->where('organization_id', $user->current_organization_id)
+                ->where('org_id', $user->curr_org_id)
                 ->where('is_active', true)
                 ->first();
         }
@@ -40,7 +40,7 @@ class EnsureOrganizationSelected
 
             if ($membership) {
                 $user->forceFill([
-                    'current_organization_id' => $membership->organization_id,
+                    'curr_org_id' => $membership->org_id,
                 ])->saveQuietly();
             }
         }
@@ -48,7 +48,7 @@ class EnsureOrganizationSelected
         if (! $membership || ! $membership->organization) {
             $this->tenantContext->clear();
 
-            if (! $request->routeIs('onboarding.organization.*') && ! $request->routeIs('logout')) {
+            if (! $request->routeIs('onboarding.organization.*') && ! $request->routeIs('logout') && ! $request->routeIs('invites.*')) {
                 return redirect()->route('onboarding.organization.create');
             }
 

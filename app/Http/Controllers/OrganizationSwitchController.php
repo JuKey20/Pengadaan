@@ -24,7 +24,7 @@ class OrganizationSwitchController extends Controller
         abort_unless($membership !== null, 403, 'You do not belong to this organization.');
 
         $user->forceFill([
-            'current_organization_id' => $organization->id,
+            'curr_org_id' => $organization->id,
         ])->save();
 
         return redirect()->route('dashboard');

@@ -19,26 +19,26 @@ class AuditLogger
         ?string $actorLabel = null,
         ?array $oldValues = null,
         ?array $newValues = null,
-        ?int $organizationId = null,
+        ?int $orgId = null,
         ?string $ipAddress = null,
     ): AuditLog {
         /** @var TenantContext $tenant */
         $tenant = app(TenantContext::class);
 
-        $orgId = $organizationId
-            ?? (is_numeric($auditable->getAttribute('organization_id')) ? (int) $auditable->getAttribute('organization_id') : null)
+        $resolvedOrgId = $orgId
+            ?? (is_numeric($auditable->getAttribute('org_id')) ? (int) $auditable->getAttribute('org_id') : null)
             ?? $tenant->id();
 
         return AuditLog::withoutTenantScope()->create([
-            'organization_id' => $orgId,
-            'actor_user_id' => $actor?->id,
-            'actor_label' => $actorLabel ?? ($actor !== null ? $actor->name : 'System'),
+            'org_id' => $resolvedOrgId,
+            'actor_uid' => $actor?->id,
+            'actor_lbl' => $actorLabel ?? ($actor !== null ? $actor->name : 'System'),
             'event' => $event,
-            'auditable_type' => $auditable::class,
-            'auditable_id' => $auditable->getKey(),
-            'old_values_json' => $oldValues,
-            'new_values_json' => $newValues,
-            'ip_address' => $ipAddress ?? request()->ip(),
+            'aud_type' => $auditable::class,
+            'aud_id' => $auditable->getKey(),
+            'old_json' => $oldValues,
+            'new_json' => $newValues,
+            'ip_addr' => $ipAddress ?? request()->ip(),
         ]);
     }
 }

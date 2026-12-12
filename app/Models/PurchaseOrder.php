@@ -6,6 +6,7 @@ use App\Enums\PurchaseOrderStatus;
 use App\Enums\PurchaseType;
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,58 +16,59 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $ulid
- * @property int $organization_id
- * @property string $po_number
- * @property int|null $purchase_request_id
+ * @property int $org_id
+ * @property string $po_no
+ * @property int|null $pr_id
  * @property int $vendor_id
- * @property int $department_id
- * @property int|null $issued_by_user_id
- * @property PurchaseType $purchase_type
+ * @property int $dept_id
+ * @property int|null $issuer_uid
+ * @property PurchaseType $buy_type
  * @property string $currency
  * @property string $subtotal
- * @property string $tax_rate
- * @property string $tax_amount
- * @property string $total_amount
- * @property int $payment_terms_days
- * @property string|null $shipping_address
+ * @property string $tax_pct
+ * @property string $tax_amt
+ * @property string $total_amt
+ * @property int $pay_days
+ * @property string|null $ship_addr
  * @property string|null $notes
  * @property PurchaseOrderStatus $status
  * @property Carbon|null $sent_at
- * @property Carbon|null $vendor_confirmed_at
- * @property Carbon|null $vendor_eta_date
- * @property string|null $vendor_note
- * @property Carbon|null $service_accepted_at
- * @property int|null $service_accepted_by_user_id
- * @property string|null $service_acceptance_note
+ * @property Carbon|null $v_conf_at
+ * @property Carbon|null $v_eta_dt
+ * @property string|null $v_note
+ * @property Carbon|null $svc_ok_at
+ * @property int|null $svc_ok_uid
+ * @property string|null $svc_note
  * @property string|null $pdf_path
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+#[Table('pos')]
 #[Fillable([
     'ulid',
-    'organization_id',
-    'po_number',
-    'purchase_request_id',
+    'org_id',
+    'po_no',
+    'pr_id',
     'vendor_id',
-    'department_id',
-    'issued_by_user_id',
-    'purchase_type',
+    'dept_id',
+    'issuer_uid',
+    'buy_type',
     'currency',
     'subtotal',
-    'tax_rate',
-    'tax_amount',
-    'total_amount',
-    'payment_terms_days',
-    'shipping_address',
+    'tax_pct',
+    'tax_amt',
+    'total_amt',
+    'pay_days',
+    'ship_addr',
     'notes',
     'status',
     'sent_at',
-    'vendor_confirmed_at',
-    'vendor_eta_date',
-    'vendor_note',
-    'service_accepted_at',
-    'service_accepted_by_user_id',
-    'service_acceptance_note',
+    'v_conf_at',
+    'v_eta_dt',
+    'v_note',
+    'svc_ok_at',
+    'svc_ok_uid',
+    'svc_note',
     'pdf_path',
 ])]
 class PurchaseOrder extends Model
@@ -92,17 +94,17 @@ class PurchaseOrder extends Model
     protected function casts(): array
     {
         return [
-            'purchase_type' => PurchaseType::class,
+            'buy_type' => PurchaseType::class,
             'subtotal' => 'decimal:2',
-            'tax_rate' => 'decimal:2',
-            'tax_amount' => 'decimal:2',
-            'total_amount' => 'decimal:2',
-            'payment_terms_days' => 'integer',
+            'tax_pct' => 'decimal:2',
+            'tax_amt' => 'decimal:2',
+            'total_amt' => 'decimal:2',
+            'pay_days' => 'integer',
             'status' => PurchaseOrderStatus::class,
             'sent_at' => 'datetime',
-            'vendor_confirmed_at' => 'datetime',
-            'vendor_eta_date' => 'date',
-            'service_accepted_at' => 'datetime',
+            'v_conf_at' => 'datetime',
+            'v_eta_dt' => 'date',
+            'svc_ok_at' => 'datetime',
         ];
     }
 
@@ -111,7 +113,7 @@ class PurchaseOrder extends Model
      */
     public function purchaseRequest(): BelongsTo
     {
-        return $this->belongsTo(PurchaseRequest::class);
+        return $this->belongsTo(PurchaseRequest::class, 'pr_id');
     }
 
     /**
@@ -119,7 +121,7 @@ class PurchaseOrder extends Model
      */
     public function vendor(): BelongsTo
     {
-        return $this->belongsTo(Vendor::class);
+        return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 
     /**
@@ -127,7 +129,7 @@ class PurchaseOrder extends Model
      */
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'dept_id');
     }
 
     /**
@@ -135,7 +137,7 @@ class PurchaseOrder extends Model
      */
     public function issuedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'issued_by_user_id');
+        return $this->belongsTo(User::class, 'issuer_uid');
     }
 
     /**
@@ -143,7 +145,7 @@ class PurchaseOrder extends Model
      */
     public function serviceAcceptedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'service_accepted_by_user_id');
+        return $this->belongsTo(User::class, 'svc_ok_uid');
     }
 
     /**
@@ -151,7 +153,7 @@ class PurchaseOrder extends Model
      */
     public function items(): HasMany
     {
-        return $this->hasMany(PurchaseOrderItem::class);
+        return $this->hasMany(PurchaseOrderItem::class, 'po_id');
     }
 
     /**
@@ -159,7 +161,7 @@ class PurchaseOrder extends Model
      */
     public function goodsReceipts(): HasMany
     {
-        return $this->hasMany(GoodsReceipt::class);
+        return $this->hasMany(GoodsReceipt::class, 'po_id');
     }
 
     /**
@@ -167,6 +169,6 @@ class PurchaseOrder extends Model
      */
     public function vendorInvoices(): HasMany
     {
-        return $this->hasMany(VendorInvoice::class);
+        return $this->hasMany(VendorInvoice::class, 'po_id');
     }
 }

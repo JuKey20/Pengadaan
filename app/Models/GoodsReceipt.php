@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,28 +14,19 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $ulid
- * @property int $organization_id
- * @property string $grn_number
- * @property int $purchase_order_id
- * @property int $received_by_user_id
- * @property Carbon $received_at
- * @property string|null $delivery_note_number
- * @property string|null $attachment_path
+ * @property int $org_id
+ * @property string $grn_no
+ * @property int $po_id
+ * @property int $rcv_uid
+ * @property Carbon $rcv_at
+ * @property string|null $sj_no
+ * @property string|null $file_path
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable([
-    'ulid',
-    'organization_id',
-    'grn_number',
-    'purchase_order_id',
-    'received_by_user_id',
-    'received_at',
-    'delivery_note_number',
-    'attachment_path',
-    'notes',
-])]
+#[Table('grns')]
+#[Fillable(['ulid', 'org_id', 'grn_no', 'po_id', 'rcv_uid', 'rcv_at', 'sj_no', 'file_path', 'notes'])]
 class GoodsReceipt extends Model
 {
     use BelongsToOrganization, HasUlids;
@@ -58,7 +50,7 @@ class GoodsReceipt extends Model
     protected function casts(): array
     {
         return [
-            'received_at' => 'datetime',
+            'rcv_at' => 'datetime',
         ];
     }
 
@@ -67,7 +59,7 @@ class GoodsReceipt extends Model
      */
     public function purchaseOrder(): BelongsTo
     {
-        return $this->belongsTo(PurchaseOrder::class);
+        return $this->belongsTo(PurchaseOrder::class, 'po_id');
     }
 
     /**
@@ -75,7 +67,7 @@ class GoodsReceipt extends Model
      */
     public function receivedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'received_by_user_id');
+        return $this->belongsTo(User::class, 'rcv_uid');
     }
 
     /**
@@ -83,6 +75,6 @@ class GoodsReceipt extends Model
      */
     public function items(): HasMany
     {
-        return $this->hasMany(GoodsReceiptItem::class);
+        return $this->hasMany(GoodsReceiptItem::class, 'grn_id');
     }
 }

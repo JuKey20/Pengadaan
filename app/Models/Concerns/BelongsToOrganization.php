@@ -18,14 +18,14 @@ trait BelongsToOrganization
 
             if ($tenant->hasOrganization()) {
                 $builder->where(
-                    $builder->getModel()->qualifyColumn('organization_id'),
+                    $builder->getModel()->qualifyColumn('org_id'),
                     $tenant->id()
                 );
             }
         });
 
         static::creating(function (Model $model): void {
-            if ($model->getAttribute('organization_id') !== null) {
+            if ($model->getAttribute('org_id') !== null) {
                 return;
             }
 
@@ -33,7 +33,7 @@ trait BelongsToOrganization
             $tenant = app(TenantContext::class);
 
             if ($tenant->hasOrganization()) {
-                $model->setAttribute('organization_id', $tenant->id());
+                $model->setAttribute('org_id', $tenant->id());
             }
         });
     }
@@ -43,7 +43,7 @@ trait BelongsToOrganization
      */
     public function organization(): BelongsTo
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(Organization::class, 'org_id');
     }
 
     /**
@@ -52,13 +52,13 @@ trait BelongsToOrganization
      */
     public function scopeForOrganization(Builder $query, Organization|int $organization): Builder
     {
-        $organizationId = $organization instanceof Organization
+        $orgId = $organization instanceof Organization
             ? $organization->id
             : $organization;
 
         return $query
             ->withoutGlobalScope('organization')
-            ->where($this->qualifyColumn('organization_id'), $organizationId);
+            ->where($this->qualifyColumn('org_id'), $orgId);
     }
 
     /**

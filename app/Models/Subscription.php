@@ -4,37 +4,28 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
+ * @property int $org_id
  * @property int $plan_id
  * @property string $gateway
- * @property string|null $gateway_subscription_id
+ * @property string|null $gw_sub_id
  * @property string $currency
  * @property string $status
- * @property Carbon|null $trial_ends_at
- * @property Carbon|null $current_period_start
- * @property Carbon|null $current_period_end
- * @property Carbon|null $cancelled_at
+ * @property Carbon|null $trial_end
+ * @property Carbon|null $start_at
+ * @property Carbon|null $end_at
+ * @property Carbon|null $cancel_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable([
-    'organization_id',
-    'plan_id',
-    'gateway',
-    'gateway_subscription_id',
-    'currency',
-    'status',
-    'trial_ends_at',
-    'current_period_start',
-    'current_period_end',
-    'cancelled_at',
-])]
+#[Table('subs')]
+#[Fillable(['org_id', 'plan_id', 'gateway', 'gw_sub_id', 'currency', 'status', 'trial_end', 'start_at', 'end_at', 'cancel_at'])]
 class Subscription extends Model
 {
     use BelongsToOrganization;
@@ -45,10 +36,10 @@ class Subscription extends Model
     protected function casts(): array
     {
         return [
-            'trial_ends_at' => 'datetime',
-            'current_period_start' => 'datetime',
-            'current_period_end' => 'datetime',
-            'cancelled_at' => 'datetime',
+            'trial_end' => 'datetime',
+            'start_at' => 'datetime',
+            'end_at' => 'datetime',
+            'cancel_at' => 'datetime',
         ];
     }
 
@@ -57,6 +48,6 @@ class Subscription extends Model
      */
     public function plan(): BelongsTo
     {
-        return $this->belongsTo(Plan::class);
+        return $this->belongsTo(Plan::class, 'plan_id');
     }
 }

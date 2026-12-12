@@ -18,15 +18,14 @@ test('requester cannot create master data or approval rules while owner and fina
 
     foreach ([[$owner, OrganizationRole::Owner], [$finance, OrganizationRole::Finance], [$requester, OrganizationRole::Requester]] as [$user, $role]) {
         OrganizationMember::create([
-            'organization_id' => $org->id,
+            'org_id' => $org->id,
             'user_id' => $user->id,
             'role' => $role,
             'is_active' => true,
         ]);
-        $user->forceFill(['current_organization_id' => $org->id])->save();
+        $user->forceFill(['curr_org_id' => $org->id])->save();
     }
 
-    // Requester is blocked from creating departments, vendors, catalog items, and approval rules
     $this->actingAs($requester)->post('/departments', ['code' => 'OPS', 'name' => 'Ops'])->assertForbidden();
     $this->actingAs($requester)->post('/vendors', ['code' => 'V1', 'name' => 'Vendor A', 'payment_terms_days' => 14])->assertForbidden();
     $this->actingAs($requester)->post('/catalog-items', [
@@ -36,7 +35,6 @@ test('requester cannot create master data or approval rules while owner and fina
         'last_unit_price' => 100000,
     ])->assertForbidden();
 
-    // Finance can create departments, vendors, and catalog items, but NOT approval rules
     $this->actingAs($finance)->post('/departments', [
         'code' => 'OPS',
         'name' => 'Operasional',
@@ -67,7 +65,6 @@ test('requester cannot create master data or approval rules while owner and fina
         'steps' => [['approver_type' => 'department_manager']],
     ])->assertForbidden();
 
-    // Owner can create approval rules
     $this->actingAs($owner)->post('/approval-rules', [
         'name' => 'Rule 1',
         'min_amount' => 0,
@@ -88,24 +85,24 @@ test('scoped visibility restricts requester to own department and allows approve
     $requester = User::factory()->create();
     $org = Organization::create(['name' => 'PT Cabang', 'slug' => 'pt-cabang']);
 
-    $deptA = Department::withoutTenantScope()->create(['organization_id' => $org->id, 'code' => 'JKT', 'name' => 'Cabang Jakarta', 'manager_user_id' => $approver->id]);
-    $deptB = Department::withoutTenantScope()->create(['organization_id' => $org->id, 'code' => 'BDG', 'name' => 'Cabang Bandung']);
-    $deptC = Department::withoutTenantScope()->create(['organization_id' => $org->id, 'code' => 'SBY', 'name' => 'Cabang Surabaya']);
+    $deptA = Department::withoutTenantScope()->create(['org_id' => $org->id, 'code' => 'JKT', 'name' => 'Cabang Jakarta', 'mgr_id' => $approver->id]);
+    $deptB = Department::withoutTenantScope()->create(['org_id' => $org->id, 'code' => 'BDG', 'name' => 'Cabang Bandung']);
+    $deptC = Department::withoutTenantScope()->create(['org_id' => $org->id, 'code' => 'SBY', 'name' => 'Cabang Surabaya']);
 
-    $deptB->managers()->attach($approver->id, ['organization_id' => $org->id]);
+    $deptB->managers()->attach($approver->id, ['org_id' => $org->id]);
 
     OrganizationMember::create([
-        'organization_id' => $org->id,
+        'org_id' => $org->id,
         'user_id' => $approver->id,
-        'department_id' => $deptA->id,
+        'dept_id' => $deptA->id,
         'role' => OrganizationRole::Approver,
         'is_active' => true,
     ]);
 
     OrganizationMember::create([
-        'organization_id' => $org->id,
+        'org_id' => $org->id,
         'user_id' => $requester->id,
-        'department_id' => $deptA->id,
+        'dept_id' => $deptA->id,
         'role' => OrganizationRole::Requester,
         'is_active' => true,
     ]);

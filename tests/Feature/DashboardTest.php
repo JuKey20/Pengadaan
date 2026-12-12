@@ -25,13 +25,13 @@ test('authenticated users with organization can visit the dashboard', function (
     ]);
 
     OrganizationMember::create([
-        'organization_id' => $organization->id,
+        'org_id' => $organization->id,
         'user_id' => $user->id,
         'role' => OrganizationRole::Owner,
         'is_active' => true,
     ]);
 
-    $user->forceFill(['current_organization_id' => $organization->id])->save();
+    $user->forceFill(['curr_org_id' => $organization->id])->save();
 
     $this->actingAs($user)
         ->get(route('dashboard'))

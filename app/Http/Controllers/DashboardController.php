@@ -29,8 +29,8 @@ class DashboardController extends Controller
         $today = now()->toDateString();
 
         $budgetQuery = Budget::query()
-            ->whereDate('period_start', '<=', $today)
-            ->whereDate('period_end', '>=', $today);
+            ->whereDate('start_dt', '<=', $today)
+            ->whereDate('end_dt', '>=', $today);
 
         $poQuery = PurchaseOrder::query()
             ->whereIn('status', [
@@ -44,26 +44,26 @@ class DashboardController extends Controller
             ->with(['department:id,code,name', 'requester:id,name']);
 
         if ($accessibleDepartmentIds !== null) {
-            $budgetQuery->whereIn('department_id', $accessibleDepartmentIds);
-            $poQuery->whereIn('department_id', $accessibleDepartmentIds);
-            $prQuery->whereIn('department_id', $accessibleDepartmentIds);
+            $budgetQuery->whereIn('dept_id', $accessibleDepartmentIds);
+            $poQuery->whereIn('dept_id', $accessibleDepartmentIds);
+            $prQuery->whereIn('dept_id', $accessibleDepartmentIds);
         }
 
-        $totalActiveBudget = (float) $budgetQuery->sum('allocated_amount');
+        $totalActiveBudget = (float) $budgetQuery->sum('alloc_amt');
 
         $pendingMyApprovals = ApprovalStep::query()
-            ->where('approver_user_id', $user->id)
+            ->where('aprv_uid', $user->id)
             ->where('status', 'pending')
             ->count();
 
         $openPurchaseOrdersCount = (clone $poQuery)->count();
-        $openPurchaseOrdersValue = (float) $poQuery->sum('total_amount');
+        $openPurchaseOrdersValue = (float) $poQuery->sum('total_amt');
 
         $flaggedVariancesCount = VendorInvoice::query()
-            ->where('match_status', InvoiceMatchStatus::VarianceDetected)
+            ->where('match_stat', InvoiceMatchStatus::VarianceDetected)
             ->when(
                 $accessibleDepartmentIds !== null,
-                fn ($q) => $q->whereHas('purchaseOrder', fn ($poQ) => $poQ->whereIn('department_id', $accessibleDepartmentIds))
+                fn ($q) => $q->whereHas('purchaseOrder', fn ($poQ) => $poQ->whereIn('dept_id', $accessibleDepartmentIds))
             )
             ->count();
 
@@ -73,15 +73,15 @@ class DashboardController extends Controller
             ->get()
             ->map(static fn (PurchaseRequest $pr): array => [
                 'ulid' => $pr->ulid,
-                'pr_number' => $pr->pr_number,
+                'pr_number' => $pr->pr_no,
                 'title' => $pr->title,
-                'purchase_type' => $pr->purchase_type->value,
+                'purchase_type' => $pr->buy_type->value,
                 'department' => $pr->department?->name,
                 'requester' => $pr->requester?->name,
                 'currency' => $pr->currency,
-                'total_amount' => (float) $pr->total_amount,
+                'total_amount' => (float) $pr->total_amt,
                 'status' => $pr->status->value,
-                'over_budget_flagged' => $pr->over_budget_flagged,
+                'over_budget_flagged' => $pr->over_bgt,
                 'created_at' => $pr->created_at?->toIso8601String(),
             ])
             ->all();
@@ -92,7 +92,7 @@ class DashboardController extends Controller
             ->get()
             ->map(static fn (AuditLog $log): array => [
                 'id' => $log->id,
-                'actor_label' => $log->actor_label,
+                'actor_label' => $log->actor_lbl,
                 'event' => $log->event,
                 'created_at' => $log->created_at->toIso8601String(),
             ])

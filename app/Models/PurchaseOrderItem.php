@@ -3,35 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $purchase_order_id
- * @property int|null $catalog_item_id
+ * @property int $po_id
+ * @property int|null $item_id
  * @property string $item_name
- * @property string|null $description
+ * @property string|null $desc
  * @property string $unit
- * @property string $quantity_ordered
- * @property string $quantity_received
+ * @property string $qty_ord
+ * @property string $qty_rcv
  * @property string $unit_price
  * @property string $line_total
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable([
-    'purchase_order_id',
-    'catalog_item_id',
-    'item_name',
-    'description',
-    'unit',
-    'quantity_ordered',
-    'quantity_received',
-    'unit_price',
-    'line_total',
-])]
+#[Table('po_items')]
+#[Fillable(['po_id', 'item_id', 'item_name', 'desc', 'unit', 'qty_ord', 'qty_rcv', 'unit_price', 'line_total'])]
 class PurchaseOrderItem extends Model
 {
     /**
@@ -40,8 +32,8 @@ class PurchaseOrderItem extends Model
     protected function casts(): array
     {
         return [
-            'quantity_ordered' => 'decimal:4',
-            'quantity_received' => 'decimal:4',
+            'qty_ord' => 'decimal:4',
+            'qty_rcv' => 'decimal:4',
             'unit_price' => 'decimal:2',
             'line_total' => 'decimal:2',
         ];
@@ -52,7 +44,7 @@ class PurchaseOrderItem extends Model
      */
     public function purchaseOrder(): BelongsTo
     {
-        return $this->belongsTo(PurchaseOrder::class);
+        return $this->belongsTo(PurchaseOrder::class, 'po_id');
     }
 
     /**
@@ -60,6 +52,6 @@ class PurchaseOrderItem extends Model
      */
     public function catalogItem(): BelongsTo
     {
-        return $this->belongsTo(CatalogItem::class);
+        return $this->belongsTo(CatalogItem::class, 'item_id');
     }
 }

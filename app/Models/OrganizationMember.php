@@ -4,22 +4,24 @@ namespace App\Models;
 
 use App\Enums\OrganizationRole;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
+ * @property int $org_id
  * @property int $user_id
- * @property int|null $department_id
+ * @property int|null $dept_id
  * @property OrganizationRole $role
- * @property string|null $whatsapp_number
+ * @property string|null $wa_phone
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['organization_id', 'user_id', 'department_id', 'role', 'whatsapp_number', 'is_active'])]
+#[Table('org_users')]
+#[Fillable(['org_id', 'user_id', 'dept_id', 'role', 'wa_phone', 'is_active'])]
 class OrganizationMember extends Model
 {
     /**
@@ -38,7 +40,7 @@ class OrganizationMember extends Model
      */
     public function organization(): BelongsTo
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(Organization::class, 'org_id');
     }
 
     /**
@@ -46,7 +48,7 @@ class OrganizationMember extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**
@@ -54,6 +56,6 @@ class OrganizationMember extends Model
      */
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'dept_id');
     }
 }

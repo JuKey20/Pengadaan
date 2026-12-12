@@ -18,50 +18,48 @@ use Illuminate\Support\Carbon;
 class BudgetGuardService
 {
     /**
-     * Compute real-time utilization snapshot for a specific budget row.
-     *
      * @return array{allocated: float, committed: float, spent: float, available: float, utilization_percent: float}
      */
     public function summarizeBudget(Budget $budget, ?int $excludePrId = null): array
     {
-        $periodStart = $budget->period_start->copy()->startOfDay();
-        $periodEnd = $budget->period_end->copy()->endOfDay();
+        $periodStart = $budget->start_dt->copy()->startOfDay();
+        $periodEnd = $budget->end_dt->copy()->endOfDay();
 
-        $pendingPrQuery = PurchaseRequest::forOrganization($budget->organization_id)
-            ->where('department_id', $budget->department_id)
+        $pendingPrQuery = PurchaseRequest::forOrganization($budget->org_id)
+            ->where('dept_id', $budget->dept_id)
             ->whereIn('status', [
                 PurchaseRequestStatus::PendingApproval,
                 PurchaseRequestStatus::Approved,
             ])
-            ->whereBetween('submitted_at', [$periodStart, $periodEnd]);
+            ->whereBetween('submit_at', [$periodStart, $periodEnd]);
 
         if ($excludePrId !== null) {
             $pendingPrQuery->where('id', '!=', $excludePrId);
         }
 
-        $prCommitted = (float) $pendingPrQuery->sum('total_amount');
+        $prCommitted = (float) $pendingPrQuery->sum('total_amt');
 
-        $purchaseOrders = PurchaseOrder::forOrganization($budget->organization_id)
-            ->where('department_id', $budget->department_id)
+        $purchaseOrders = PurchaseOrder::forOrganization($budget->org_id)
+            ->where('dept_id', $budget->dept_id)
             ->where('status', '!=', PurchaseOrderStatus::Cancelled)
             ->whereBetween('created_at', [$periodStart, $periodEnd])
-            ->get(['id', 'total_amount']);
+            ->get(['id', 'total_amt']);
 
         $poIds = $purchaseOrders->pluck('id')->all();
 
         $matchedByPo = [];
         if ($poIds !== []) {
-            $invoices = VendorInvoice::forOrganization($budget->organization_id)
-                ->whereIn('purchase_order_id', $poIds)
-                ->whereIn('match_status', [
+            $invoices = VendorInvoice::forOrganization($budget->org_id)
+                ->whereIn('po_id', $poIds)
+                ->whereIn('match_stat', [
                     InvoiceMatchStatus::Matched,
                     InvoiceMatchStatus::OverrideApproved,
                 ])
-                ->get(['purchase_order_id', 'total_amount']);
+                ->get(['po_id', 'total_amt']);
 
             foreach ($invoices as $invoice) {
-                $poId = $invoice->purchase_order_id;
-                $matchedByPo[$poId] = ($matchedByPo[$poId] ?? 0.0) + (float) $invoice->total_amount;
+                $poId = $invoice->po_id;
+                $matchedByPo[$poId] = ($matchedByPo[$poId] ?? 0.0) + (float) $invoice->total_amt;
             }
         }
 
@@ -69,13 +67,13 @@ class BudgetGuardService
         $spent = 0.0;
 
         foreach ($purchaseOrders as $po) {
-            $poTotal = (float) $po->total_amount;
+            $poTotal = (float) $po->total_amt;
             $poMatched = $matchedByPo[$po->id] ?? 0.0;
             $spent += $poMatched;
             $poCommitted += max(0.0, $poTotal - $poMatched);
         }
 
-        $allocated = round((float) $budget->allocated_amount, 2);
+        $allocated = round((float) $budget->alloc_amt, 2);
         $committed = round($prCommitted + $poCommitted, 2);
         $spent = round($spent, 2);
         $available = round($allocated - $committed - $spent, 2);
@@ -93,8 +91,6 @@ class BudgetGuardService
     }
 
     /**
-     * Check (and optionally row-lock) department budget before submitting a PR.
-     *
      * @throws OverBudgetException
      */
     public function evaluateForSubmission(
@@ -109,10 +105,10 @@ class BudgetGuardService
         $date = ($targetDate ?? now())->toDateString();
 
         $budgetQuery = Budget::forOrganization($organization->id)
-            ->where('department_id', $department->id)
-            ->whereDate('period_start', '<=', $date)
-            ->whereDate('period_end', '>=', $date)
-            ->orderByDesc('period_start');
+            ->where('dept_id', $department->id)
+            ->whereDate('start_dt', '<=', $date)
+            ->whereDate('end_dt', '>=', $date)
+            ->orderByDesc('start_dt');
 
         if ($lockForUpdate) {
             $budgetQuery->lockForUpdate();
@@ -124,7 +120,7 @@ class BudgetGuardService
             return new BudgetCheckResult(
                 hasBudget: false,
                 budgetId: null,
-                currency: $organization->default_currency,
+                currency: $organization->currency,
                 allocated: 0.0,
                 committed: 0.0,
                 spent: 0.0,
@@ -139,7 +135,7 @@ class BudgetGuardService
         $summary = $this->summarizeBudget($budget, $excludePrId);
         $remainingAfter = round($summary['available'] - $requestedAmount, 2);
         $isOverBudget = $remainingAfter < 0.0;
-        $shouldBlock = $isOverBudget && $organization->budget_enforcement_mode === 'block';
+        $shouldBlock = $isOverBudget && $organization->budget_mode === 'block';
 
         $result = new BudgetCheckResult(
             hasBudget: true,

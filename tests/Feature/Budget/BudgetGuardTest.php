@@ -20,84 +20,81 @@ test('budget guard tracks committed on pending PR, releases on rejection, and tr
     $org = Organization::create([
         'name' => 'PT Anggaran Aman',
         'slug' => 'pt-anggaran-aman',
-        'budget_enforcement_mode' => 'warn',
+        'budget_mode' => 'warn',
     ]);
 
     $dept = Department::withoutTenantScope()->create([
-        'organization_id' => $org->id,
+        'org_id' => $org->id,
         'code' => 'OPS',
         'name' => 'Operasional',
     ]);
 
     $vendor = Vendor::withoutTenantScope()->create([
-        'organization_id' => $org->id,
+        'org_id' => $org->id,
         'code' => 'V-01',
         'name' => 'Supplier Utama',
     ]);
 
     $budget = Budget::withoutTenantScope()->create([
-        'organization_id' => $org->id,
-        'department_id' => $dept->id,
+        'org_id' => $org->id,
+        'dept_id' => $dept->id,
         'period_type' => 'monthly',
-        'period_start' => now()->startOfMonth()->toDateString(),
-        'period_end' => now()->endOfMonth()->toDateString(),
+        'start_dt' => now()->startOfMonth()->toDateString(),
+        'end_dt' => now()->endOfMonth()->toDateString(),
         'currency' => 'IDR',
-        'allocated_amount' => 10000000,
+        'alloc_amt' => 10000000,
     ]);
 
-    // Pending PR reserves 3,000,000 as committed
     PurchaseRequest::withoutTenantScope()->create([
-        'organization_id' => $org->id,
-        'pr_number' => 'PR-1',
-        'requester_id' => $user->id,
-        'department_id' => $dept->id,
-        'purchase_type' => PurchaseType::Goods,
+        'org_id' => $org->id,
+        'pr_no' => 'PR-1',
+        'req_uid' => $user->id,
+        'dept_id' => $dept->id,
+        'buy_type' => PurchaseType::Goods,
         'title' => 'PR Pending',
         'currency' => 'IDR',
         'subtotal' => 3000000,
-        'total_amount' => 3000000,
+        'total_amt' => 3000000,
         'status' => PurchaseRequestStatus::PendingApproval,
-        'submitted_at' => now(),
+        'submit_at' => now(),
     ]);
 
-    // Rejected PR must NOT consume committed budget
     PurchaseRequest::withoutTenantScope()->create([
-        'organization_id' => $org->id,
-        'pr_number' => 'PR-2',
-        'requester_id' => $user->id,
-        'department_id' => $dept->id,
-        'purchase_type' => PurchaseType::Goods,
+        'org_id' => $org->id,
+        'pr_no' => 'PR-2',
+        'req_uid' => $user->id,
+        'dept_id' => $dept->id,
+        'buy_type' => PurchaseType::Goods,
         'title' => 'PR Rejected',
         'currency' => 'IDR',
         'subtotal' => 4000000,
-        'total_amount' => 4000000,
+        'total_amt' => 4000000,
         'status' => PurchaseRequestStatus::Rejected,
-        'submitted_at' => now(),
+        'submit_at' => now(),
     ]);
 
-    // Open PO of 5,000,000 with a matched invoice of 2,000,000 => 3,000,000 still committed + 2,000,000 spent
     $po = PurchaseOrder::withoutTenantScope()->create([
-        'organization_id' => $org->id,
-        'po_number' => 'PO-1',
+        'org_id' => $org->id,
+        'po_no' => 'PO-1',
         'vendor_id' => $vendor->id,
-        'department_id' => $dept->id,
-        'purchase_type' => PurchaseType::Goods,
+        'dept_id' => $dept->id,
+        'buy_type' => PurchaseType::Goods,
         'currency' => 'IDR',
         'subtotal' => 5000000,
-        'total_amount' => 5000000,
+        'total_amt' => 5000000,
         'status' => PurchaseOrderStatus::PartiallyReceived,
     ]);
 
     VendorInvoice::withoutTenantScope()->create([
-        'organization_id' => $org->id,
-        'purchase_order_id' => $po->id,
+        'org_id' => $org->id,
+        'po_id' => $po->id,
         'vendor_id' => $vendor->id,
-        'invoice_number' => 'INV-1',
-        'invoice_date' => now()->toDateString(),
+        'inv_no' => 'INV-1',
+        'inv_dt' => now()->toDateString(),
         'currency' => 'IDR',
         'subtotal' => 2000000,
-        'total_amount' => 2000000,
-        'match_status' => InvoiceMatchStatus::Matched,
+        'total_amt' => 2000000,
+        'match_stat' => InvoiceMatchStatus::Matched,
     ]);
 
     /** @var BudgetGuardService $guard */
@@ -109,13 +106,11 @@ test('budget guard tracks committed on pending PR, releases on rejection, and tr
     expect($summary['spent'])->toBe(2000000.0);
     expect($summary['available'])->toBe(2000000.0);
 
-    // Warn mode flags over-budget without throwing
     $warnCheck = $guard->evaluateForSubmission($org, $dept, 2500000.0);
     expect($warnCheck->isOverBudget)->toBeTrue();
     expect($warnCheck->shouldBlock)->toBeFalse();
 
-    // Block mode throws OverBudgetException
-    $org->update(['budget_enforcement_mode' => 'block']);
+    $org->update(['budget_mode' => 'block']);
     expect(fn () => $guard->evaluateForSubmission($org, $dept, 2500000.0))
         ->toThrow(OverBudgetException::class);
 });

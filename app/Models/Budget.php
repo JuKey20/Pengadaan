@@ -4,24 +4,26 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
- * @property int $department_id
+ * @property int $org_id
+ * @property int $dept_id
  * @property string $period_type
- * @property Carbon $period_start
- * @property Carbon $period_end
+ * @property Carbon $start_dt
+ * @property Carbon $end_dt
  * @property string $currency
- * @property string $allocated_amount
+ * @property string $alloc_amt
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['organization_id', 'department_id', 'period_type', 'period_start', 'period_end', 'currency', 'allocated_amount', 'notes'])]
+#[Table('budgets')]
+#[Fillable(['org_id', 'dept_id', 'period_type', 'start_dt', 'end_dt', 'currency', 'alloc_amt', 'notes'])]
 class Budget extends Model
 {
     use BelongsToOrganization;
@@ -32,9 +34,9 @@ class Budget extends Model
     protected function casts(): array
     {
         return [
-            'period_start' => 'date',
-            'period_end' => 'date',
-            'allocated_amount' => 'decimal:2',
+            'start_dt' => 'date',
+            'end_dt' => 'date',
+            'alloc_amt' => 'decimal:2',
         ];
     }
 
@@ -43,6 +45,6 @@ class Budget extends Model
      */
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'dept_id');
     }
 }

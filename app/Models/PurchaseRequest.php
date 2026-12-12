@@ -6,6 +6,7 @@ use App\Enums\PurchaseRequestStatus;
 use App\Enums\PurchaseType;
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,51 +17,52 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $ulid
- * @property int $organization_id
- * @property string $pr_number
- * @property int $requester_id
- * @property int $department_id
- * @property int|null $suggested_vendor_id
- * @property PurchaseType $purchase_type
+ * @property int $org_id
+ * @property string $pr_no
+ * @property int $req_uid
+ * @property int $dept_id
+ * @property int|null $vendor_id
+ * @property PurchaseType $buy_type
  * @property string $title
- * @property string|null $justification
- * @property Carbon|null $needed_by_date
+ * @property string|null $reason
+ * @property Carbon|null $need_dt
  * @property string $currency
  * @property string $subtotal
- * @property string $tax_rate
- * @property string $tax_amount
- * @property string $total_amount
+ * @property string $tax_pct
+ * @property string $tax_amt
+ * @property string $total_amt
  * @property PurchaseRequestStatus $status
- * @property bool $over_budget_flagged
- * @property Carbon|null $submitted_at
- * @property Carbon|null $approved_at
- * @property Carbon|null $rejected_at
- * @property string|null $rejection_reason
+ * @property bool $over_bgt
+ * @property Carbon|null $submit_at
+ * @property Carbon|null $aprv_at
+ * @property Carbon|null $rej_at
+ * @property string|null $rej_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+#[Table('prs')]
 #[Fillable([
     'ulid',
-    'organization_id',
-    'pr_number',
-    'requester_id',
-    'department_id',
-    'suggested_vendor_id',
-    'purchase_type',
+    'org_id',
+    'pr_no',
+    'req_uid',
+    'dept_id',
+    'vendor_id',
+    'buy_type',
     'title',
-    'justification',
-    'needed_by_date',
+    'reason',
+    'need_dt',
     'currency',
     'subtotal',
-    'tax_rate',
-    'tax_amount',
-    'total_amount',
+    'tax_pct',
+    'tax_amt',
+    'total_amt',
     'status',
-    'over_budget_flagged',
-    'submitted_at',
-    'approved_at',
-    'rejected_at',
-    'rejection_reason',
+    'over_bgt',
+    'submit_at',
+    'aprv_at',
+    'rej_at',
+    'rej_note',
 ])]
 class PurchaseRequest extends Model
 {
@@ -85,17 +87,17 @@ class PurchaseRequest extends Model
     protected function casts(): array
     {
         return [
-            'purchase_type' => PurchaseType::class,
-            'needed_by_date' => 'date',
+            'buy_type' => PurchaseType::class,
+            'need_dt' => 'date',
             'subtotal' => 'decimal:2',
-            'tax_rate' => 'decimal:2',
-            'tax_amount' => 'decimal:2',
-            'total_amount' => 'decimal:2',
+            'tax_pct' => 'decimal:2',
+            'tax_amt' => 'decimal:2',
+            'total_amt' => 'decimal:2',
             'status' => PurchaseRequestStatus::class,
-            'over_budget_flagged' => 'boolean',
-            'submitted_at' => 'datetime',
-            'approved_at' => 'datetime',
-            'rejected_at' => 'datetime',
+            'over_bgt' => 'boolean',
+            'submit_at' => 'datetime',
+            'aprv_at' => 'datetime',
+            'rej_at' => 'datetime',
         ];
     }
 
@@ -104,7 +106,7 @@ class PurchaseRequest extends Model
      */
     public function requester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requester_id');
+        return $this->belongsTo(User::class, 'req_uid');
     }
 
     /**
@@ -112,7 +114,7 @@ class PurchaseRequest extends Model
      */
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'dept_id');
     }
 
     /**
@@ -120,7 +122,7 @@ class PurchaseRequest extends Model
      */
     public function suggestedVendor(): BelongsTo
     {
-        return $this->belongsTo(Vendor::class, 'suggested_vendor_id');
+        return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 
     /**
@@ -128,7 +130,7 @@ class PurchaseRequest extends Model
      */
     public function items(): HasMany
     {
-        return $this->hasMany(PurchaseRequestItem::class);
+        return $this->hasMany(PurchaseRequestItem::class, 'pr_id');
     }
 
     /**
@@ -136,7 +138,7 @@ class PurchaseRequest extends Model
      */
     public function approvalSteps(): HasMany
     {
-        return $this->hasMany(ApprovalStep::class)->orderBy('step_order');
+        return $this->hasMany(ApprovalStep::class, 'pr_id')->orderBy('step_no');
     }
 
     /**
@@ -144,6 +146,6 @@ class PurchaseRequest extends Model
      */
     public function purchaseOrder(): HasOne
     {
-        return $this->hasOne(PurchaseOrder::class);
+        return $this->hasOne(PurchaseOrder::class, 'pr_id');
     }
 }

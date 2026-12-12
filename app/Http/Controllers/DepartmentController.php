@@ -30,9 +30,9 @@ class DepartmentController extends Controller
                 'manager:id,name,email',
                 'managers:id,name,email',
                 'budgets' => fn ($q) => $q
-                    ->whereDate('period_start', '<=', $today)
-                    ->whereDate('period_end', '>=', $today)
-                    ->orderByDesc('period_start'),
+                    ->whereDate('start_dt', '<=', $today)
+                    ->whereDate('end_dt', '>=', $today)
+                    ->orderByDesc('start_dt'),
             ])
             ->orderBy('name');
 
@@ -94,7 +94,7 @@ class DepartmentController extends Controller
                 'required',
                 'string',
                 'max:32',
-                Rule::unique('departments', 'code')->where('organization_id', $organization->id),
+                Rule::unique('depts', 'code')->where('org_id', $organization->id),
             ],
             'name' => ['required', 'string', 'max:120'],
             'manager_user_id' => ['nullable', 'integer', Rule::in($memberIds)],
@@ -106,7 +106,7 @@ class DepartmentController extends Controller
             $department = Department::create([
                 'code' => strtoupper(trim((string) $validated['code'])),
                 'name' => trim((string) $validated['name']),
-                'manager_user_id' => $validated['manager_user_id'] ?? null,
+                'mgr_id' => $validated['manager_user_id'] ?? null,
                 'is_active' => true,
             ]);
 
@@ -118,7 +118,7 @@ class DepartmentController extends Controller
             if ($additionalIds !== []) {
                 $syncData = [];
                 foreach ($additionalIds as $managerId) {
-                    $syncData[$managerId] = ['organization_id' => $organization->id];
+                    $syncData[$managerId] = ['org_id' => $organization->id];
                 }
                 $department->managers()->sync($syncData);
             }
@@ -139,7 +139,7 @@ class DepartmentController extends Controller
         $organization = $tenantContext->organization();
         $role = $tenantContext->role();
         abort_if($organization === null || $role === null || ! $role->canManageMasterData(), 403);
-        abort_if($department->organization_id !== $organization->id, 404);
+        abort_if($department->org_id !== $organization->id, 404);
 
         $memberIds = $organization->members()->where('is_active', true)->pluck('user_id')->all();
 
@@ -148,8 +148,8 @@ class DepartmentController extends Controller
                 'required',
                 'string',
                 'max:32',
-                Rule::unique('departments', 'code')
-                    ->where('organization_id', $organization->id)
+                Rule::unique('depts', 'code')
+                    ->where('org_id', $organization->id)
                     ->ignore($department->id),
             ],
             'name' => ['required', 'string', 'max:120'],
@@ -165,14 +165,14 @@ class DepartmentController extends Controller
             $department->update([
                 'code' => strtoupper(trim((string) $validated['code'])),
                 'name' => trim((string) $validated['name']),
-                'manager_user_id' => $validated['manager_user_id'] ?? null,
+                'mgr_id' => $validated['manager_user_id'] ?? null,
                 'is_active' => (bool) ($validated['is_active'] ?? $department->is_active),
             ]);
 
             if (array_key_exists('additional_manager_ids', $validated)) {
                 $syncData = [];
                 foreach ($validated['additional_manager_ids'] ?? [] as $managerId) {
-                    $syncData[(int) $managerId] = ['organization_id' => $organization->id];
+                    $syncData[(int) $managerId] = ['org_id' => $organization->id];
                 }
                 $department->managers()->sync($syncData);
             }

@@ -56,34 +56,34 @@ class OrganizationOnboardingController extends Controller
             $organization = Organization::create([
                 'name' => (string) $validated['name'],
                 'slug' => $slug,
-                'default_currency' => (string) $validated['default_currency'],
-                'default_locale' => (string) $validated['default_locale'],
-                'tax_label' => (string) $validated['tax_label'],
-                'default_tax_rate' => $validated['default_tax_rate'],
-                'budget_enforcement_mode' => (string) $validated['budget_enforcement_mode'],
-                'trial_ends_at' => $trialEndsAt,
+                'currency' => (string) $validated['default_currency'],
+                'locale' => (string) $validated['default_locale'],
+                'tax_lbl' => (string) $validated['tax_label'],
+                'tax_pct' => $validated['default_tax_rate'],
+                'budget_mode' => (string) $validated['budget_enforcement_mode'],
+                'trial_end' => $trialEndsAt,
             ]);
 
             $opsDepartment = Department::withoutTenantScope()->create([
-                'organization_id' => $organization->id,
+                'org_id' => $organization->id,
                 'code' => 'OPS',
                 'name' => $validated['default_locale'] === 'id' ? 'Operasional' : 'Operations',
-                'manager_user_id' => $user->id,
+                'mgr_id' => $user->id,
                 'is_active' => true,
             ]);
 
             Department::withoutTenantScope()->create([
-                'organization_id' => $organization->id,
+                'org_id' => $organization->id,
                 'code' => 'FIN',
                 'name' => $validated['default_locale'] === 'id' ? 'Keuangan & GA' : 'Finance & GA',
-                'manager_user_id' => $user->id,
+                'mgr_id' => $user->id,
                 'is_active' => true,
             ]);
 
             OrganizationMember::create([
-                'organization_id' => $organization->id,
+                'org_id' => $organization->id,
                 'user_id' => $user->id,
-                'department_id' => $opsDepartment->id,
+                'dept_id' => $opsDepartment->id,
                 'role' => OrganizationRole::Owner,
                 'is_active' => true,
             ]);
@@ -93,8 +93,8 @@ class OrganizationOnboardingController extends Controller
                 [
                     'name' => 'Growth',
                     'max_users' => 35,
-                    'max_departments' => 15,
-                    'max_monthly_pos' => 500,
+                    'max_depts' => 15,
+                    'max_pos' => 500,
                     'price_idr' => 999000,
                     'price_usd' => 79,
                     'is_active' => true,
@@ -102,18 +102,18 @@ class OrganizationOnboardingController extends Controller
             );
 
             Subscription::withoutTenantScope()->create([
-                'organization_id' => $organization->id,
+                'org_id' => $organization->id,
                 'plan_id' => $growthPlan->id,
                 'gateway' => 'sandbox',
                 'currency' => (string) $validated['default_currency'],
                 'status' => 'trialing',
-                'trial_ends_at' => $trialEndsAt,
-                'current_period_start' => now(),
-                'current_period_end' => $trialEndsAt,
+                'trial_end' => $trialEndsAt,
+                'start_at' => now(),
+                'end_at' => $trialEndsAt,
             ]);
 
             $user->forceFill([
-                'current_organization_id' => $organization->id,
+                'curr_org_id' => $organization->id,
                 'locale' => (string) $validated['default_locale'],
             ])->save();
 
@@ -123,17 +123,17 @@ class OrganizationOnboardingController extends Controller
                 actor: $user,
                 newValues: [
                     'name' => $organization->name,
-                    'currency' => $organization->default_currency,
-                    'budget_enforcement_mode' => $organization->budget_enforcement_mode,
+                    'currency' => $organization->currency,
+                    'budget_mode' => $organization->budget_mode,
                 ],
-                organizationId: $organization->id,
+                orgId: $organization->id,
                 ipAddress: $request->ip(),
             );
 
             return $organization;
         });
 
-        $request->session()->put('locale', $organization->default_locale);
+        $request->session()->put('locale', $organization->locale);
 
         return redirect()
             ->route('dashboard')

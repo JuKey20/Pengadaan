@@ -25,11 +25,11 @@ class CatalogItemController extends Controller
                 'id' => $item->id,
                 'sku' => $item->sku,
                 'name' => $item->name,
-                'description' => $item->description,
+                'description' => $item->desc,
                 'unit' => $item->unit,
-                'purchase_type' => $item->purchase_type->value,
+                'purchase_type' => $item->buy_type->value,
                 'currency' => $item->currency,
-                'last_unit_price' => (float) $item->last_unit_price,
+                'last_unit_price' => (float) $item->last_price,
                 'is_active' => $item->is_active,
                 'default_vendor' => $item->defaultVendor ? [
                     'id' => $item->defaultVendor->id,
@@ -67,7 +67,7 @@ class CatalogItemController extends Controller
                 'nullable',
                 'string',
                 'max:48',
-                Rule::unique('catalog_items', 'sku')->where('organization_id', $organization->id),
+                Rule::unique('items', 'sku')->where('org_id', $organization->id),
             ],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -76,7 +76,7 @@ class CatalogItemController extends Controller
             'default_vendor_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('vendors', 'id')->where('organization_id', $organization->id),
+                Rule::exists('vendors', 'id')->where('org_id', $organization->id),
             ],
             'last_unit_price' => ['required', 'numeric', 'min:0'],
         ]);
@@ -84,12 +84,12 @@ class CatalogItemController extends Controller
         $item = CatalogItem::create([
             'sku' => $validated['sku'] ? strtoupper(trim((string) $validated['sku'])) : null,
             'name' => trim((string) $validated['name']),
-            'description' => $validated['description'] ?? null,
+            'desc' => $validated['description'] ?? null,
             'unit' => trim((string) $validated['unit']),
-            'purchase_type' => $validated['purchase_type'],
-            'default_vendor_id' => $validated['default_vendor_id'] ?? null,
-            'currency' => $organization->default_currency,
-            'last_unit_price' => $validated['last_unit_price'],
+            'buy_type' => $validated['purchase_type'],
+            'vendor_id' => $validated['default_vendor_id'] ?? null,
+            'currency' => $organization->currency,
+            'last_price' => $validated['last_unit_price'],
             'is_active' => true,
         ]);
 
@@ -97,7 +97,7 @@ class CatalogItemController extends Controller
             event: 'catalog_item.created',
             auditable: $item,
             actor: $request->user(),
-            newValues: ['name' => $item->name, 'purchase_type' => $item->purchase_type->value],
+            newValues: ['name' => $item->name, 'buy_type' => $item->buy_type->value],
         );
 
         return back()->with('success', __('app.catalog.created'));

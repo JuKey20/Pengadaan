@@ -3,19 +3,14 @@ import { Package, Plus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/pengadaan/empty-state';
+import { FormDialog } from '@/components/pengadaan/form-dialog';
+import { FormField } from '@/components/pengadaan/form-field';
+import { PageHeader } from '@/components/pengadaan/page-header';
+import { RadioCardGroup } from '@/components/pengadaan/radio-card-group';
+import { StatusBadge } from '@/components/pengadaan/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 
 type CatalogItemRow = {
@@ -78,249 +73,134 @@ export default function CatalogItemsIndex({
             <Head title={t('catalog.title')} />
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            {t('catalog.title')}
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {t('catalog.subtitle')}
-                        </p>
-                    </div>
-
-                    {canManage && (
-                        <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button type="button">
-                                    <Plus
-                                        className="mr-1.5 size-4"
-                                        aria-hidden="true"
-                                    />
-                                    {t('catalog.add')}
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>
+                <PageHeader
+                    title={t('catalog.title')}
+                    subtitle={t('catalog.subtitle')}
+                    actions={
+                        canManage ? (
+                            <FormDialog
+                                open={open}
+                                onOpenChange={setOpen}
+                                title={t('catalog.add')}
+                                description={t('catalog.subtitle')}
+                                action="/catalog-items"
+                                onSubmit={handleSubmit}
+                                processing={processing}
+                                trigger={
+                                    <Button type="button">
+                                        <Plus
+                                            className="mr-1.5 size-4"
+                                            aria-hidden="true"
+                                        />
                                         {t('catalog.add')}
-                                    </DialogTitle>
-                                    <DialogDescription>
-                                        {t('catalog.subtitle')}
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <form
-                                    method="POST"
-                                    action="/catalog-items"
-                                    onSubmit={handleSubmit}
-                                    className="space-y-4"
+                                    </Button>
+                                }
+                            >
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                    <FormField
+                                        id="cat-sku"
+                                        name="sku"
+                                        label={t('catalog.sku')}
+                                        value={data.sku}
+                                        onChange={(e) =>
+                                            setData('sku', e.target.value)
+                                        }
+                                        placeholder="CUP-16OZ"
+                                        autoCorrect="off"
+                                        spellCheck={false}
+                                    />
+                                    <FormField
+                                        id="cat-name"
+                                        name="name"
+                                        label={t('catalog.name')}
+                                        required
+                                        value={data.name}
+                                        onChange={(e) =>
+                                            setData('name', e.target.value)
+                                        }
+                                        error={errors.name}
+                                        className="sm:col-span-2"
+                                    />
+                                </div>
+
+                                <RadioCardGroup
+                                    legend={t('catalog.purchase_type')}
+                                    name="purchase_type"
+                                    value={data.purchase_type}
+                                    onChange={(val) =>
+                                        setData('purchase_type', val)
+                                    }
+                                    options={[
+                                        {
+                                            value: 'goods',
+                                            label: t('catalog.goods'),
+                                        },
+                                        {
+                                            value: 'service',
+                                            label: t('catalog.service'),
+                                        },
+                                    ]}
+                                />
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <FormField
+                                        id="cat-unit"
+                                        name="unit"
+                                        label={t('catalog.unit')}
+                                        required
+                                        value={data.unit}
+                                        onChange={(e) =>
+                                            setData('unit', e.target.value)
+                                        }
+                                        placeholder="pcs / kg / dus / bulan"
+                                    />
+                                    <FormField
+                                        id="cat-price"
+                                        name="last_unit_price"
+                                        type="text"
+                                        inputMode="decimal"
+                                        label={t('catalog.last_unit_price')}
+                                        required
+                                        value={data.last_unit_price}
+                                        onChange={(e) =>
+                                            setData(
+                                                'last_unit_price',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+
+                                <FormField
+                                    id="cat-vendor"
+                                    label={t('catalog.default_vendor')}
                                 >
-                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="cat-sku">
-                                                {t('catalog.sku')}
-                                            </Label>
-                                            <Input
-                                                id="cat-sku"
-                                                name="sku"
-                                                value={data.sku}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'sku',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="CUP-16OZ"
-                                                autoCorrect="off"
-                                                spellCheck={false}
-                                                className="min-h-11 text-base"
-                                            />
-                                        </div>
-                                        <div className="space-y-2 sm:col-span-2">
-                                            <Label htmlFor="cat-name">
-                                                {t('catalog.name')}
-                                            </Label>
-                                            <Input
-                                                id="cat-name"
-                                                name="name"
-                                                required
-                                                value={data.name}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'name',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                aria-invalid={
-                                                    errors.name
-                                                        ? 'true'
-                                                        : 'false'
-                                                }
-                                                aria-describedby={
-                                                    errors.name
-                                                        ? 'cat-name-err'
-                                                        : undefined
-                                                }
-                                                className="min-h-11 text-base"
-                                            />
-                                            {errors.name && (
-                                                <p
-                                                    id="cat-name-err"
-                                                    role="alert"
-                                                    className="text-sm text-destructive"
-                                                >
-                                                    {errors.name}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <fieldset className="space-y-2">
-                                        <legend className="text-sm font-medium">
-                                            {t('catalog.purchase_type')}
-                                        </legend>
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <label
-                                                htmlFor="type-goods"
-                                                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                                            >
-                                                <input
-                                                    id="type-goods"
-                                                    type="radio"
-                                                    name="purchase_type"
-                                                    value="goods"
-                                                    checked={
-                                                        data.purchase_type ===
-                                                        'goods'
-                                                    }
-                                                    onChange={() =>
-                                                        setData(
-                                                            'purchase_type',
-                                                            'goods',
-                                                        )
-                                                    }
-                                                    className="size-4 accent-primary"
-                                                />
-                                                <span>
-                                                    {t('catalog.goods')}
-                                                </span>
-                                            </label>
-                                            <label
-                                                htmlFor="type-service"
-                                                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                                            >
-                                                <input
-                                                    id="type-service"
-                                                    type="radio"
-                                                    name="purchase_type"
-                                                    value="service"
-                                                    checked={
-                                                        data.purchase_type ===
-                                                        'service'
-                                                    }
-                                                    onChange={() =>
-                                                        setData(
-                                                            'purchase_type',
-                                                            'service',
-                                                        )
-                                                    }
-                                                    className="size-4 accent-primary"
-                                                />
-                                                <span>
-                                                    {t('catalog.service')}
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </fieldset>
-
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="cat-unit">
-                                                {t('catalog.unit')}
-                                            </Label>
-                                            <Input
-                                                id="cat-unit"
-                                                name="unit"
-                                                required
-                                                value={data.unit}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'unit',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder="pcs / kg / dus / bulan"
-                                                className="min-h-11 text-base"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="cat-price">
-                                                {t('catalog.last_unit_price')}
-                                            </Label>
-                                            <Input
-                                                id="cat-price"
-                                                name="last_unit_price"
-                                                type="text"
-                                                inputMode="decimal"
-                                                required
-                                                value={data.last_unit_price}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'last_unit_price',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="min-h-11 text-base"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="cat-vendor">
-                                            {t('catalog.default_vendor')}
-                                        </Label>
-                                        <select
-                                            id="cat-vendor"
-                                            name="default_vendor_id"
-                                            value={data.default_vendor_id}
-                                            onChange={(e) =>
-                                                setData(
-                                                    'default_vendor_id',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base"
-                                        >
-                                            <option value="">
-                                                {t('common.none')}
+                                    <select
+                                        id="cat-vendor"
+                                        name="default_vendor_id"
+                                        value={data.default_vendor_id}
+                                        onChange={(e) =>
+                                            setData(
+                                                'default_vendor_id',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-base"
+                                    >
+                                        <option value="">
+                                            {t('common.none')}
+                                        </option>
+                                        {vendors.map((v) => (
+                                            <option key={v.id} value={v.id}>
+                                                [{v.code}] {v.name}
                                             </option>
-                                            {vendors.map((v) => (
-                                                <option key={v.id} value={v.id}>
-                                                    [{v.code}] {v.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    <div className="flex justify-end gap-2 pt-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => setOpen(false)}
-                                        >
-                                            {t('common.cancel')}
-                                        </Button>
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                        >
-                                            {t('common.save')}
-                                        </Button>
-                                    </div>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
-                    )}
-                </div>
+                                        ))}
+                                    </select>
+                                </FormField>
+                            </FormDialog>
+                        ) : null
+                    }
+                />
 
                 <Card>
                     <CardHeader>
@@ -331,9 +211,7 @@ export default function CatalogItemsIndex({
                     </CardHeader>
                     <CardContent>
                         {items.length === 0 ? (
-                            <p className="py-10 text-center text-sm text-muted-foreground">
-                                {t('catalog.empty')}
-                            </p>
+                            <EmptyState message={t('catalog.empty')} />
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
@@ -366,18 +244,12 @@ export default function CatalogItemsIndex({
                                                     </p>
                                                 </td>
                                                 <td className="py-3 pr-3">
-                                                    <Badge
-                                                        variant={
-                                                            item.purchase_type ===
-                                                            'service'
-                                                                ? 'secondary'
-                                                                : 'outline'
+                                                    <StatusBadge
+                                                        value={
+                                                            item.purchase_type
                                                         }
-                                                    >
-                                                        {t(
-                                                            `catalog.${item.purchase_type}`,
-                                                        )}
-                                                    </Badge>
+                                                        namespace="catalog"
+                                                    />
                                                 </td>
                                                 <td className="py-3 pr-3 text-muted-foreground">
                                                     {item.default_vendor

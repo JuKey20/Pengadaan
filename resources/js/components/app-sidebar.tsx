@@ -4,17 +4,18 @@ import {
     Check,
     ChevronsUpDown,
     GitBranch,
-    Globe,
     LayoutGrid,
     Package,
     PlusCircle,
+    Settings2,
     Store,
+    Users,
     Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import { Button } from '@/components/ui/button';
+import { LocaleToggle } from '@/components/pengadaan/locale-toggle';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -37,29 +38,13 @@ import type { NavItem } from '@/types';
 
 export function AppSidebar() {
     const { tenant, organizations } = usePage().props;
-    const { locale, t, switchLocale } = useTranslation();
+    const { t } = useTranslation();
 
     const mainNavItems: NavItem[] = [
-        {
-            title: t('nav.dashboard'),
-            href: '/dashboard',
-            icon: LayoutGrid,
-        },
-        {
-            title: t('nav.departments'),
-            href: '/departments',
-            icon: Building2,
-        },
-        {
-            title: t('nav.budgets'),
-            href: '/budgets',
-            icon: Wallet,
-        },
-        {
-            title: t('nav.vendors'),
-            href: '/vendors',
-            icon: Store,
-        },
+        { title: t('nav.dashboard'), href: '/dashboard', icon: LayoutGrid },
+        { title: t('nav.departments'), href: '/departments', icon: Building2 },
+        { title: t('nav.budgets'), href: '/budgets', icon: Wallet },
+        { title: t('nav.vendors'), href: '/vendors', icon: Store },
         {
             title: t('nav.catalog_items'),
             href: '/catalog-items',
@@ -70,6 +55,16 @@ export function AppSidebar() {
             href: '/approval-rules',
             icon: GitBranch,
         },
+        { title: t('nav.team'), href: '/team', icon: Users },
+        ...(tenant?.permissions.can_manage_organization
+            ? [
+                  {
+                      title: t('nav.org_settings'),
+                      href: '/org-settings',
+                      icon: Settings2,
+                  },
+              ]
+            : []),
     ];
 
     const handleSwitchOrganization = (organizationUlid: string): void => {
@@ -173,38 +168,7 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <div className="px-2 pb-1">
-                    <div className="flex items-center justify-between gap-1 rounded-md border p-1">
-                        <span className="flex items-center gap-1.5 px-1.5 text-xs text-muted-foreground">
-                            <Globe className="size-3.5" aria-hidden="true" />
-                            <span>{t('common.language')}</span>
-                        </span>
-                        <div
-                            className="flex gap-1"
-                            role="group"
-                            aria-label={t('common.language')}
-                        >
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant={locale === 'id' ? 'default' : 'ghost'}
-                                className="h-6 px-2 text-xs"
-                                aria-pressed={locale === 'id'}
-                                onClick={() => switchLocale('id')}
-                            >
-                                ID
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant={locale === 'en' ? 'default' : 'ghost'}
-                                className="h-6 px-2 text-xs"
-                                aria-pressed={locale === 'en'}
-                                onClick={() => switchLocale('en')}
-                            >
-                                EN
-                            </Button>
-                        </div>
-                    </div>
+                    <LocaleToggle className="border-sidebar-border text-sidebar-foreground" />
                 </div>
                 <NavUser />
             </SidebarFooter>

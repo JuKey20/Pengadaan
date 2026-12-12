@@ -4,41 +4,43 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $organization_id
+ * @property int $org_id
  * @property string $code
  * @property string $name
- * @property string|null $contact_name
+ * @property string|null $pic_name
  * @property string|null $email
- * @property string|null $whatsapp_number
+ * @property string|null $wa_phone
  * @property string|null $address
  * @property string|null $tax_id
  * @property string|null $bank_name
- * @property string|null $bank_account_number
- * @property string|null $bank_account_holder
- * @property int $payment_terms_days
+ * @property string|null $bank_acct
+ * @property string|null $bank_hold
+ * @property int $pay_days
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+#[Table('vendors')]
 #[Fillable([
-    'organization_id',
+    'org_id',
     'code',
     'name',
-    'contact_name',
+    'pic_name',
     'email',
-    'whatsapp_number',
+    'wa_phone',
     'address',
     'tax_id',
     'bank_name',
-    'bank_account_number',
-    'bank_account_holder',
-    'payment_terms_days',
+    'bank_acct',
+    'bank_hold',
+    'pay_days',
     'is_active',
 ])]
 class Vendor extends Model
@@ -51,7 +53,7 @@ class Vendor extends Model
     protected function casts(): array
     {
         return [
-            'payment_terms_days' => 'integer',
+            'pay_days' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -61,7 +63,7 @@ class Vendor extends Model
      */
     public function purchaseOrders(): HasMany
     {
-        return $this->hasMany(PurchaseOrder::class);
+        return $this->hasMany(PurchaseOrder::class, 'vendor_id');
     }
 
     /**
@@ -69,7 +71,7 @@ class Vendor extends Model
      */
     public function vendorInvoices(): HasMany
     {
-        return $this->hasMany(VendorInvoice::class);
+        return $this->hasMany(VendorInvoice::class, 'vendor_id');
     }
 
     /**
@@ -77,6 +79,6 @@ class Vendor extends Model
      */
     public function catalogItems(): HasMany
     {
-        return $this->hasMany(CatalogItem::class, 'default_vendor_id');
+        return $this->hasMany(CatalogItem::class, 'vendor_id');
     }
 }

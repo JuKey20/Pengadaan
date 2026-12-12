@@ -28,17 +28,25 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
- * @property int|null $current_organization_id
+ * @property int|null $curr_org_id
  * @property string $locale
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'current_organization_id', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'curr_org_id', 'locale'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'curr_org_id' => null,
+        'locale' => 'id',
+    ];
 
     /**
      * @return array<string, string>
@@ -57,7 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function currentOrganization(): BelongsTo
     {
-        return $this->belongsTo(Organization::class, 'current_organization_id');
+        return $this->belongsTo(Organization::class, 'curr_org_id');
     }
 
     /**
@@ -65,7 +73,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function memberships(): HasMany
     {
-        return $this->hasMany(OrganizationMember::class);
+        return $this->hasMany(OrganizationMember::class, 'user_id');
     }
 
     /**
@@ -73,8 +81,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function organizations(): BelongsToMany
     {
-        return $this->belongsToMany(Organization::class, 'organization_members')
-            ->withPivot(['department_id', 'role', 'whatsapp_number', 'is_active'])
+        return $this->belongsToMany(Organization::class, 'org_users', 'user_id', 'org_id')
+            ->withPivot(['dept_id', 'role', 'wa_phone', 'is_active'])
             ->withTimestamps();
     }
 
@@ -83,19 +91,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function managedDepartments(): BelongsToMany
     {
-        return $this->belongsToMany(Department::class, 'department_managers')
-            ->withPivot(['organization_id'])
+        return $this->belongsToMany(Department::class, 'dept_mgrs', 'user_id', 'dept_id')
+            ->withPivot(['org_id'])
             ->withTimestamps();
     }
 
     public function membershipFor(Organization|int $organization): ?OrganizationMember
     {
-        $organizationId = $organization instanceof Organization
+        $orgId = $organization instanceof Organization
             ? $organization->id
             : $organization;
 
         return $this->memberships()
-            ->where('organization_id', $organizationId)
+            ->where('org_id', $orgId)
             ->where('is_active', true)
             ->first();
     }
@@ -106,17 +114,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Resolve department IDs visible to this user in an organization (null = company-wide).
-     *
      * @return list<int>|null
      */
     public function accessibleDepartmentIds(Organization|int $organization): ?array
     {
-        $organizationId = $organization instanceof Organization
+        $orgId = $organization instanceof Organization
             ? $organization->id
             : $organization;
 
-        $membership = $this->membershipFor($organizationId);
+        $membership = $this->membershipFor($orgId);
 
         if (! $membership) {
             return [];
@@ -127,26 +133,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         }
 
         if ($membership->role === OrganizationRole::Approver) {
-            $primaryManaged = Department::forOrganization($organizationId)
-                ->where('manager_user_id', $this->id)
+            $primaryManaged = Department::forOrganization($orgId)
+                ->where('mgr_id', $this->id)
                 ->pluck('id')
                 ->all();
 
             $pivotManaged = $this->managedDepartments()
                 ->withoutGlobalScope('organization')
-                ->wherePivot('organization_id', $organizationId)
-                ->pluck('departments.id')
+                ->wherePivot('org_id', $orgId)
+                ->pluck('depts.id')
                 ->all();
 
             $ids = array_values(array_unique(array_filter([
                 ...$primaryManaged,
                 ...$pivotManaged,
-                $membership->department_id,
+                $membership->dept_id,
             ])));
 
             return array_map(static fn (mixed $id): int => (int) $id, $ids);
         }
 
-        return $membership->department_id ? [(int) $membership->department_id] : [];
+        return $membership->dept_id ? [(int) $membership->dept_id] : [];
     }
 }

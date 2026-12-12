@@ -25,14 +25,14 @@ class BudgetController extends Controller
 
         $budgetsQuery = Budget::query()
             ->with('department:id,code,name')
-            ->orderByDesc('period_start');
+            ->orderByDesc('start_dt');
 
         $departmentsQuery = Department::query()
             ->where('is_active', true)
             ->orderBy('name');
 
         if ($accessibleDepartmentIds !== null) {
-            $budgetsQuery->whereIn('department_id', $accessibleDepartmentIds);
+            $budgetsQuery->whereIn('dept_id', $accessibleDepartmentIds);
             $departmentsQuery->whereIn('id', $accessibleDepartmentIds);
         }
 
@@ -47,8 +47,8 @@ class BudgetController extends Controller
                     'name' => $budget->department->name,
                 ] : null,
                 'period_type' => $budget->period_type,
-                'period_start' => $budget->period_start->toDateString(),
-                'period_end' => $budget->period_end->toDateString(),
+                'period_start' => $budget->start_dt->toDateString(),
+                'period_end' => $budget->end_dt->toDateString(),
                 'currency' => $budget->currency,
                 'notes' => $budget->notes,
                 ...$summary,
@@ -79,7 +79,7 @@ class BudgetController extends Controller
             'department_id' => [
                 'required',
                 'integer',
-                Rule::exists('departments', 'id')->where('organization_id', $organization->id),
+                Rule::exists('depts', 'id')->where('org_id', $organization->id),
             ],
             'period_type' => ['required', 'string', 'in:monthly,quarterly,annual'],
             'period_start' => ['required', 'date'],
@@ -89,12 +89,12 @@ class BudgetController extends Controller
         ]);
 
         $budget = Budget::create([
-            'department_id' => (int) $validated['department_id'],
+            'dept_id' => (int) $validated['department_id'],
             'period_type' => (string) $validated['period_type'],
-            'period_start' => $validated['period_start'],
-            'period_end' => $validated['period_end'],
-            'currency' => $organization->default_currency,
-            'allocated_amount' => $validated['allocated_amount'],
+            'start_dt' => $validated['period_start'],
+            'end_dt' => $validated['period_end'],
+            'currency' => $organization->currency,
+            'alloc_amt' => $validated['allocated_amount'],
             'notes' => $validated['notes'] ?? null,
         ]);
 
@@ -103,9 +103,9 @@ class BudgetController extends Controller
             auditable: $budget,
             actor: $request->user(),
             newValues: [
-                'department_id' => $budget->department_id,
+                'dept_id' => $budget->dept_id,
                 'period_type' => $budget->period_type,
-                'allocated_amount' => (float) $budget->allocated_amount,
+                'alloc_amt' => (float) $budget->alloc_amt,
             ],
         );
 

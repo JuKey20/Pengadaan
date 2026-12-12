@@ -42,19 +42,19 @@ test('user cannot switch to an organization they do not belong to', function () 
     $orgB = Organization::create(['name' => 'Org Beta', 'slug' => 'org-beta']);
 
     OrganizationMember::create([
-        'organization_id' => $orgA->id,
+        'org_id' => $orgA->id,
         'user_id' => $userA->id,
         'role' => OrganizationRole::Owner,
         'is_active' => true,
     ]);
 
-    $userA->forceFill(['current_organization_id' => $orgA->id])->save();
+    $userA->forceFill(['curr_org_id' => $orgA->id])->save();
 
     $this->actingAs($userA)
         ->post('/organizations/switch', ['organization_ulid' => $orgB->ulid])
         ->assertForbidden();
 
-    expect($userA->fresh()?->current_organization_id)->toBe($orgA->id);
+    expect($userA->fresh()?->curr_org_id)->toBe($orgA->id);
 });
 
 test('user can switch between organizations they belong to', function () {
@@ -64,18 +64,18 @@ test('user can switch between organizations they belong to', function () {
 
     foreach ([$orgA, $orgB] as $org) {
         OrganizationMember::create([
-            'organization_id' => $org->id,
+            'org_id' => $org->id,
             'user_id' => $user->id,
             'role' => OrganizationRole::Admin,
             'is_active' => true,
         ]);
     }
 
-    $user->forceFill(['current_organization_id' => $orgA->id])->save();
+    $user->forceFill(['curr_org_id' => $orgA->id])->save();
 
     $this->actingAs($user)
         ->post('/organizations/switch', ['organization_ulid' => $orgB->ulid])
         ->assertRedirect(route('dashboard'));
 
-    expect($user->fresh()?->current_organization_id)->toBe($orgB->id);
+    expect($user->fresh()?->curr_org_id)->toBe($orgB->id);
 });

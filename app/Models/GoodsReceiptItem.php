@@ -3,20 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $goods_receipt_id
- * @property int $purchase_order_item_id
- * @property string $quantity_received
- * @property string|null $condition_notes
+ * @property int $grn_id
+ * @property int $po_item_id
+ * @property string $qty_rcv
+ * @property string|null $cond_note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['goods_receipt_id', 'purchase_order_item_id', 'quantity_received', 'condition_notes'])]
+#[Table('grn_items')]
+#[Fillable(['grn_id', 'po_item_id', 'qty_rcv', 'cond_note'])]
 class GoodsReceiptItem extends Model
 {
     /**
@@ -25,7 +27,7 @@ class GoodsReceiptItem extends Model
     protected function casts(): array
     {
         return [
-            'quantity_received' => 'decimal:4',
+            'qty_rcv' => 'decimal:4',
         ];
     }
 
@@ -34,7 +36,7 @@ class GoodsReceiptItem extends Model
      */
     public function goodsReceipt(): BelongsTo
     {
-        return $this->belongsTo(GoodsReceipt::class);
+        return $this->belongsTo(GoodsReceipt::class, 'grn_id');
     }
 
     /**
@@ -42,6 +44,6 @@ class GoodsReceiptItem extends Model
      */
     public function purchaseOrderItem(): BelongsTo
     {
-        return $this->belongsTo(PurchaseOrderItem::class);
+        return $this->belongsTo(PurchaseOrderItem::class, 'po_item_id');
     }
 }

@@ -24,7 +24,7 @@ test('new user can complete organization onboarding with 14-day trial and starte
 
     $organization = Organization::where('name', 'PT Maju Bersama')->firstOrFail();
 
-    expect($user->fresh()?->current_organization_id)->toBe($organization->id);
+    expect($user->fresh()?->curr_org_id)->toBe($organization->id);
     expect($user->roleIn($organization))->toBe(OrganizationRole::Owner);
     expect(Department::forOrganization($organization)->count())->toBe(2);
     expect(Subscription::forOrganization($organization)->where('status', 'trialing')->count())->toBe(1);

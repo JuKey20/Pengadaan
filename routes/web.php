@@ -8,6 +8,8 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OrganizationOnboardingController;
 use App\Http\Controllers\OrganizationSwitchController;
+use App\Http\Controllers\OrgSettingsController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,9 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::post('organizations/switch', [OrganizationSwitchController::class, 'store'])
         ->name('organizations.switch');
+
+    Route::post('invites/{token}/accept', [TeamController::class, 'acceptInvite'])
+        ->name('invites.accept');
 });
 
 Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
@@ -44,6 +49,13 @@ Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
     Route::get('approval-rules', [ApprovalRuleController::class, 'index'])->name('approval-rules.index');
     Route::post('approval-rules', [ApprovalRuleController::class, 'store'])->name('approval-rules.store');
     Route::delete('approval-rules/{approvalRule}', [ApprovalRuleController::class, 'destroy'])->name('approval-rules.destroy');
+
+    Route::get('team', [TeamController::class, 'index'])->name('team.index');
+    Route::post('team/invites', [TeamController::class, 'storeInvite'])->name('team.invites.store');
+    Route::patch('team/members/{member}', [TeamController::class, 'updateRole'])->name('team.members.update');
+
+    Route::get('org-settings', [OrgSettingsController::class, 'edit'])->name('org-settings.edit');
+    Route::patch('org-settings', [OrgSettingsController::class, 'update'])->name('org-settings.update');
 });
 
 require __DIR__.'/settings.php';

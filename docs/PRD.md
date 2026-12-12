@@ -1,328 +1,321 @@
-# Product Requirements Document (PRD) — Pengadaan
+# Dokumen Kebutuhan Produk (PRD v2.0) — Pengadaan
 
-| Metadata               | Detail                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Product Name**       | **Pengadaan** _(Working Folder: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                                 |
-| **Document Version**   | v1.0 (Draft for Approval)                                                                                                 |
-| **Product Category**   | B2B SaaS — Smart Procurement & Spend Approval                                                                             |
-| **Target Market**      | Bilingual (**Bahasa Indonesia `id` + English `en`**); Launch Indonesia, Ready for Global (USD)                            |
-| **Target Segment**     | Growing SMB & Multi-Branch Operations (15–150 staff: F&B multi-outlet, clinics, startups, trading/distributors, agencies) |
-| **Distribution Model** | 100% Online / Self-Serve PLG (1-Click Demo Sandbox + 14-Day Free Trial)                                                   |
-| **Target Tech Stack**  | **Laravel 13 (PHP 8.4+)**, Inertia.js v2, React 19 (TypeScript), Tailwind CSS v4, shadcn/ui, MySQL 8 / MariaDB, Redis     |
-| **Delivery Target**    | Solo Full-Time MVP in 6–8 Weeks                                                                                           |
-
----
-
-## 1. Executive Summary & Problem Statement
-
-### 1.1 The Problem
-
-Growing businesses with 15–150 employees and multiple departments or branches still manage purchasing through scattered **WhatsApp chats, verbal approvals, and spreadsheets**. This creates four painful, recurring leaks:
-
-1. **Zero Pre-Spend Control:** Accounting apps (Accurate, Mekari Jurnal, Xero, QuickBooks) record money _after_ it leaves the bank. Managers only realize a department is over budget at month-end.
-2. **Approval Bottlenecks:** Requesters wait days because directors/managers forget to reply to chat messages or refuse to log into clunky ERP software.
-3. **Invoice & Delivery Mismatches:** Finance accidentally pays vendor invoices with inflated unit prices or quantities that were never fully delivered.
-4. **No Audit Trail:** When cash leaks or vendors dispute orders, no one can trace who requested, who approved, what was actually received, or why a price changed.
-
-### 1.2 The Solution
-
-**Pengadaan** is a lightweight, self-serve **Pre-Spend Control & Procurement SaaS** that turns messy WhatsApp purchase requests into a clean, auditable workflow:
-
-- **Budget Guardrails** reserve department funds the moment a Purchase Request (PR) is submitted.
-- **1-Click Magic-Link Approvals** let busy managers approve/reject directly from WhatsApp, Email, or Slack without logging in.
-- **Zero-Login Vendor Magic Links** let suppliers confirm POs and upload invoices directly — zero vendor account creation friction.
-- **Automated 3-Way Match (Goods) & 2-Way Match (Services)** catches quantity and price discrepancies automatically before Finance pays.
-
-### 1.3 Success Metrics (MVP Launch Criteria)
-
-- **Time-to-Aha:** A landing-page visitor experiences the full PR → Approval → 3-Way Match flow via **1-Click Instant Demo** in **< 60 seconds**.
-- **Onboarding Speed:** A new user creates a workspace, adds 1 department budget, and submits their first PR in **< 5 minutes**.
-- **Approval Velocity:** Approvers complete a magic-link approval from mobile in **< 15 seconds**.
-- **Commercial Validation:** First **10 paying SMB subscribers** acquired purely online (self-serve trial → paid via Midtrans IDR or Lemon Squeezy USD).
+| Informasi Produk           | Keterangan                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Nama Aplikasi**          | **Pengadaan** _(Folder proyek: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                           |
+| **Versi Dokumen**          | v2.1 — Edisi Bahasa Indonesia Lengkap _(Tema Visual Anti-AI-Slop & Aturan Commit AI)_                              |
+| **Jenis Produk**           | B2B SaaS — Aplikasi Kontrol Pengadaan & Persetujuan Belanja Perusahaan                                             |
+| **Target Pasar**           | Bilingual (**Bahasa Indonesia & English**); mulai dari Indonesia, siap pasar Global (USD)                          |
+| **Target Pengguna**        | Bisnis berkembang & multi-cabang (15–150 staf: F&B multi-outlet, klinik, startup, distributor/trading, agensi)     |
+| **Cara Mendapat Customer** | 100% Online / Daftar Mandiri (_Self-Serve_) dengan **Demo Instan 1-Klik** & **Uji Coba 14 Hari**                   |
+| **Teknologi Utama**        | **Laravel 13 (PHP 8.4+)**, Inertia v3, React 19 (TypeScript), Tailwind CSS v4, shadcn/ui, MySQL 8 / MariaDB, Redis |
+| **Tema Warna Resmi**       | **Trust Ledger** — 60% Alabaster `#F8FAFC` / 30% Deep Navy `#0F172A` / 10% Crisp Emerald `#059669`                 |
+| **Gaya Visual (Surface)**  | **Swiss Editorial Ledger** — Crisp Flat, garis presisi `1px`, angka sejajar (_tabular-nums_), 0% AI Slop           |
 
 ---
 
-## 2. Target Personas & Scoped RBAC Matrix
+## 1. Gambaran Besar: Masalah Apa yang Kita Selesaikan?
 
-### 2.1 User Personas
+### 1.1 Masalah Nyata di Lapangan
 
-1. **Owner / Director (`owner`)** — Approves high-value purchases on mobile (WhatsApp/Email), monitors company-wide spend vs. budget, owns billing & organization settings.
-2. **Operations / Branch Manager (`approver`)** — Oversees one or more branches/departments; reviews team PRs against branch budgets and approves quickly.
-3. **Finance / Purchasing Officer (`finance`)** — Assigns vendors to approved PRs (if unspecified), issues POs, reviews 3-Way/2-Way Match variances, marks invoices paid, exports data to accounting software.
-4. **Outlet / Department Staff (`requester`)** — Submits PRs for daily goods or services, records physical Goods Receipts (GRN + Surat Jalan photo) or Service Acceptance.
-5. **Workspace Admin (`admin`)** — Configures departments, budgets, vendors, item catalog, approval rules, and team members.
-6. **External Vendor _(No Account Required)_** — Interacts exclusively via expiring signed Magic Link (`/v/po/{token}`) to download PO PDF, confirm ETA, and upload invoice.
+Banyak perusahaan skala 15–150 karyawan (misalnya kafe dengan 5 cabang, klinik, distributor, atau agensi) masih mengajukan pembelian barang dan jasa lewat **chat WhatsApp, telepon, dan file Excel terpisah**. Akibatnya muncul 4 kebocoran yang bikin pusing pemilik usaha & tim Finance:
 
-### 2.2 Scoped Visibility & Permission Matrix
+1. **Anggaran Jebol Baru Ketahuan di Akhir Bulan:** Aplikasi akuntansi (seperti Accurate, Mekari Jurnal, Xero) hanya mencatat _setelah uang keluar_, bukan mencegah _sebelum uang dibelanjakan_.
+2. **Persetujuan Bos Sering Macet:** Staf menunggu berhari-hari karena manajer/direktur lupa membalas chat atau malas login ke sistem ERP yang rumit.
+3. **Tagihan Vendor Sering Tidak Cocok:** Finance tanpa sadar membayar invoice yang harganya naik diam-diam atau menagih 100 barang padahal gudang baru menerima 80 barang.
+4. **Tidak Ada Jejak Bukti:** Saat terjadi selisih kas atau komplain vendor, sulit melacak siapa yang minta beli, siapa yang setuju, dan siapa yang menerima barang.
 
-| Capability                                     |     `requester`     |                         `approver`                          |  `finance`   |      `admin`      |       `owner`        |
-| ---------------------------------------------- | :-----------------: | :---------------------------------------------------------: | :----------: | :---------------: | :------------------: |
-| **Transaction Visibility Scope**               | Own department only | All managed departments (>1 supported) + assigned approvals | Company-wide |   Company-wide    |     Company-wide     |
-| Create / Edit Own Draft PR                     |         Yes         |                             Yes                             |     Yes      |        Yes        |         Yes          |
-| Approve / Reject Assigned PR Steps             |         No          |                             Yes                             |     Yes      |        Yes        |         Yes          |
-| Assign Vendor & Issue PO                       |         No          |                             No                              |     Yes      |        Yes        |         Yes          |
-| Record GRN / Service Acceptance                |    Own dept POs     |                      Managed dept POs                       |     Yes      |        Yes        |         Yes          |
-| Review 3-Way / 2-Way Match & Override Variance |         No          |                             No                              |     Yes      |        Yes        |         Yes          |
-| Mark Invoice Scheduled / Paid                  |         No          |                             No                              |     Yes      |        Yes        |         Yes          |
-| Manage Departments, Budgets, Vendors, Catalog  |      View own       |                        View managed                         |  Full CRUD   |     Full CRUD     |      Full CRUD       |
-| Manage Approval Rules & Team Members           |         No          |                             No                              |      No      |     Full CRUD     |      Full CRUD       |
-| View Immutable Audit Logs                      |      Own dept       |                        Managed depts                        | Company-wide |   Company-wide    |     Company-wide     |
-| Manage Organization Settings & Billing         |         No          |                             No                              |      No      | Org settings only | Full (incl. Billing) |
+### 1.2 Solusi yang Ditawarkan Pengadaan
+
+**Pengadaan** mengubah proses belanja yang berantakan di chat menjadi alur rapi yang bisa langsung dipakai dalam 5 menit:
+
+- **Penjaga Anggaran Otomatis (_Budget Guardrail_):** Begitu staf mengajukan permintaan beli (PR), sisa anggaran departemen langsung dihitung dan ditahan (_Committed_) agar tidak melebihi batas.
+- **Persetujuan 1-Klik Tanpa Login (_Magic Link_):** Manajer/Owner cukup klik tautan dari WhatsApp, Email, atau Slack di HP untuk melihat rincian dan menekan **Setujui / Tolak** dalam 15 detik.
+- **Tautan Vendor Tanpa Bikin Akun:** Supplier menerima PDF Pesanan Pembelian (PO) + tautan aman untuk mengonfirmasi tanggal kirim dan mengunggah Invoice langsung ke sistem Finance — tanpa perlu daftar akun.
+- **Pencocokan Otomatis (_3-Way & 2-Way Match_):**
+    - Untuk **Barang Fisik (_Goods_)** → sistem otomatis mencocokkan **3 dokumen (3-Way Match)**: Pesanan (PO) vs Bukti Terima Barang/Surat Jalan (GRN) vs Tagihan Vendor (Invoice).
+    - Untuk **Jasa/Langganan (_Service_)** → sistem otomatis mencocokkan **2 dokumen (2-Way Match)**: Pesanan (PO) vs Tagihan Vendor (Invoice) + konfirmasi jasa selesai dari pemohon, tanpa memaksa buat Surat Jalan palsu.
+
+### 1.3 Target Keberhasilan Produk
+
+- Pengunjung landing page bisa mencoba demo interaktif lengkap dalam **< 60 detik** (1 klik tanpa isi form panjang).
+- Pemilik bisnis baru bisa membuat workspace, mengisi anggaran 1 departemen, dan mengajukan PR pertama dalam **< 5 menit**.
+- Approver bisa menyetujui PR dari HP lewat link WA/Email dalam **< 15 detik**.
+- Mendapatkan **10 pelanggan berbayar pertama** secara online (_self-serve_ IDR & USD).
 
 ---
 
-## 3. Scope Boundaries (MVP v1.0 vs. Phase 2)
+## 2. Identitas Visual & Sistem Warna (Aturan 60 / 30 / 10)
+
+Tema resmi **Pengadaan** adalah **Trust Ledger**, dirancang agar nyaman dilihat tim Finance/Ops selama berjam-jam, terasa profesional seperti software kelas dunia, dan langsung mudah dibaca di layar HP maupun desktop:
+
+| Proporsi          | Peran Visual             | Mode Terang (_Light Mode_)                                               | Mode Gelap (_Dark Mode_)                  | Fungsi di Aplikasi                                                   |
+| ----------------- | ------------------------ | ------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------- |
+| **60% Main**      | Latar utama & area kerja | Alabaster `#F8FAFC` & Kartu `#FFFFFF`                                    | Deep Obsidian `#0B1120` & Kartu `#111827` | Ruang bernapas bagi tabel angka, formulir, dan rincian transaksi     |
+| **30% Secondary** | Struktur & navigasi      | Deep Slate Navy `#0F172A` (Sidebar/Teks utama) & Border `#E2E8F0`        | Slate `#1E293B` & Border `#334155`        | Sidebar navigasi, header halaman, judul, panel ringkasan             |
+| **10% Action**    | Tombol aksi utama        | **Crisp Emerald `#059669`** (Hover `#047857`)                            | Emerald `#10B981` (Hover `#059669`)       | Tombol utama (_Buat PR, Setujui, Terbitkan PO, Simpan_), fokus input |
+| **Semantik**      | Sinyal status bisnis     | Bahaya/Selisih `#DC2626`, Peringatan/Committed `#D97706`, Info `#2563EB` | `#EF4444`, `#F59E0B`, `#3B82F6`           | Badge _Over-Budget_, _Selisih Invoice_, _Menunggu Persetujuan_       |
+
+### 2.2 Gaya Visual Resmi: **Swiss Editorial Ledger** (Standar Anti-AI-Slop)
+
+Agar **Pengadaan** terlihat seperti software keuangan kelas dunia (**Ramp, Stripe Dashboard, Linear**) dan **tidak pernah terlihat seperti template buatan AI (_AI Slop_)**, seluruh tampilan wajib mengikuti aturan berikut:
+
+- **Permukaan Datar & Presisi (_Crisp Flat_):** Gunakan batas tipis tajam `1px` (`border-border`) sebagai pemisah konten, bukan bayangan tebal (_heavy drop shadows_) atau efek kaca buram (_blur_) di atas tabel angka.
+- **Radius Sudut Terkendali:** Gunakan sudut rapi `6px–8px` (`--radius: 0.5rem`) yang konsisten — **dilarang** membuat semua kotak terlalu bulat (`rounded-2xl` / `rounded-3xl`) tanpa hierarki.
+- **Angka Keuangan Selalu Sejajar (_Tabular Numbers_):** Semua kolom rupiah/USD, persentase anggaran, dan kuantitas wajib memakai `tabular-nums` dan rata kanan agar mudah dipindai tim Finance dalam sekali lihat.
+- **Dilarang Elemen AI Slop:** Tidak ada warna ungu/indigo generik, tidak ada efek _neon glow_ di dashboard bisnis, tidak ada gradien warna-warni di belakang teks/kartu, tidak ada teks dummy _Lorem ipsum_, dan tidak ada kartu KPI seragam tanpa prioritas informasi.
+- **Interaksi Halus & Cepat:** Efek hover dan klik terasa tegas namun tenang (transisi `150ms`), tetap nyaman dipakai di layar HP `375px` dengan area sentuh minimal `44–48px` (terutama untuk layar persetujuan 1-klik dari WhatsApp).
+
+---
+
+## 3. Peran Pengguna & Hak Akses Multi-Cabang
+
+Agar data antar cabang tetap aman dan rapi, setiap pengguna memiliki peran (_role_) dengan batasan tampilan (_Scoped Visibility_) berikut:
+
+| Hak Akses / Kemampuan                         |       Pemohon (`requester`)        |                            Manajer (`approver`)                            | Finance (`finance`) |  Admin (`admin`)   | Pemilik (`owner`)  |
+| --------------------------------------------- | :--------------------------------: | :------------------------------------------------------------------------: | :-----------------: | :----------------: | :----------------: |
+| **Cakupan Data yang Terlihat**                | Hanya departemen/cabangnya sendiri | Semua cabang yang dia kelola (bisa > 1 cabang) + PR yang perlu dia setujui | Seluruh perusahaan  | Seluruh perusahaan | Seluruh perusahaan |
+| Buat, Ubah Draf, & Duplikat PR Ditolak        |                 Ya                 |                                     Ya                                     |         Ya          |         Ya         |         Ya         |
+| Setujui / Tolak PR sesuai alur                |               Tidak                |                                     Ya                                     |         Ya          |         Ya         |         Ya         |
+| Pilih Vendor & Terbitkan PO                   |               Tidak                |                                   Tidak                                    |         Ya          |         Ya         |         Ya         |
+| Catat Penerimaan Barang (GRN) / Jasa Selesai  |            PO cabangnya            |                          PO cabang yang dikelola                           |         Ya          |         Ya         |         Ya         |
+| Tinjau Selisih Match, Override & Tandai Lunas |               Tidak                |                                   Tidak                                    |         Ya          |         Ya         |         Ya         |
+| Kelola Departemen, Anggaran, Vendor, Katalog  |          Lihat cabangnya           |                           Lihat cabang kelolaan                            |    Kelola penuh     |    Kelola penuh    |    Kelola penuh    |
+| Kelola Aturan Persetujuan & Undang Anggota    |               Tidak                |                                   Tidak                                    |        Tidak        |    Kelola penuh    |    Kelola penuh    |
+| Pengaturan Perusahaan & Logo PO               |               Tidak                |                                   Tidak                                    |        Tidak        |         Ya         |         Ya         |
+| Kelola Langganan & Pembayaran SaaS            |               Tidak                |                                   Tidak                                    |        Tidak        |       Tidak        |         Ya         |
+
+---
+
+## 4. Batasan Ruang Lingkup (Apa yang Masuk MVP v1.0 vs Tahap 2)
 
 > [!IMPORTANT]
-> **Explicit Out of Scope (Not Building in MVP v1.0):**
+> **Yang Sengaja TIDAK Dibangun di Versi 1.0 (Dijadwalkan ke Tahap 2):**
 >
-> - **Full Vendor Portal with Vendor Login Accounts** — replaced by Zero-Login Vendor Magic Links.
-> - **Multi-Vendor RFQ / Bidding & Quote Comparison** — deferred to Phase 2.
-> - **1-PR Split into Multiple Vendor POs** — MVP enforces 1 PR = 1 Vendor/PO (keep workflow clean & fast).
-> - **Live 2-Way ERP/Accounting API Sync** — MVP delivers structured CSV/Excel export presets for Accurate, Mekari Jurnal, Xero, and QuickBooks.
-> - **Full Warehouse/Inventory Bin Ledger or Manufacturing BOM** — GRN tracks PO receiving quantities only.
-> - **Direct Bank Disbursement Execution** — MVP tracks payment status (`unpaid` → `scheduled` → `paid`) and payment proof attachments.
+> 1. **Portal Vendor dengan Akun Login Terpisah** → diganti _Tautan Aman Tanpa Login_ supaya vendor tidak malas pakai.
+> 2. **Lelang / Perbandingan Penawaran Multi-Vendor (RFQ)** → fokus dulu ke alur beli inti.
+> 3. **Pecah 1 PR menjadi Banyak PO ke Banyak Vendor** → versi 1.0 memakai aturan ringkas **1 PR = 1 Vendor / 1 PO**.
+> 4. **Sinkronisasi API Langsung ke Accurate/Jurnal/Xero** → versi 1.0 menyediakan tombol **Export CSV/Excel siap import** dengan format kolom siap pakai.
+> 5. **Sistem Stok Gudang Lengkap (WMS/Bin) & Resep Manufaktur** → penerimaan barang hanya mencatat jumlah barang datang terhadap PO.
+> 6. **Transfer Uang Otomatis dari Bank** → versi 1.0 mencatat status pembayaran (_Belum Bayar → Dijadwalkan → Lunas_) dan unggah bukti transfer.
 
 ---
 
-## 4. Functional Requirements & Acceptance Criteria
+## 5. Rincian 13 Fitur Utama (Dengan Bahasa Sederhana)
 
-### FR-01: Self-Serve Acquisition, 1-Click Instant Demo & Onboarding
+### F-01: Landing Page Bilingual, Demo Instan 1-Klik & Pendaftaran Workspace
 
-- **Landing Page (`/`):** Bilingual (`id`/`en`) marketing page explaining the pain point, visual workflow preview, IDR/USD pricing toggle, **"Mulai Uji Coba 14 Hari / Start 14-Day Free Trial"** CTA, and **"Coba Demo Instan / Try Instant Demo"** button.
-- **1-Click Instant Demo (`/demo/start`):** Logs visitor into a pre-seeded, sandboxed demo account (`PT Kopi Nusantara Ops` in ID / `Northstar Operations` in EN) with role-switcher banner (Owner / Finance / Approver / Requester) and automatic daily reset; mutating destructive settings (password/delete account) is disabled in demo mode.
-- **Workspace Onboarding (`/onboarding/organization`):** Newly registered users configure Company Name, Default Currency (`IDR`, `USD`, `SGD`, `EUR`), Default Language (`id`/`en`), Tax Label (`PPN`/`VAT`), Default Tax Rate, and Budget Enforcement Mode (`warn` vs `block`).
-- **Acceptance Criteria:**
-    - Submitting onboarding atomically creates: `Organization`, `Owner` membership, 2 starter departments, 14-day `trialing` Starter subscription, and an `organization.created` audit log.
+- Halaman depan tersedia dalam Bahasa Indonesia & English, menampilkan perbandingan "Chat WA Berantakan vs Alur Pengadaan Rapi", daftar harga IDR/USD, tombol **Uji Coba 14 Hari**, dan tombol **Coba Demo Instan 1-Klik**.
+- Saat pengguna baru mendaftar dan membuat workspace, sistem otomatis menyiapkan 2 departemen awal, paket uji coba 14 hari (fitur penuh Growth), dan mencatatnya di Log Audit.
 
-### FR-02: Strict Multi-Tenancy & Workspace Switcher
+### F-02: Isolasi Data Perusahaan (_Multi-Tenancy_) & Pindah Workspace
 
-- Single-database multi-tenancy using `organization_id` on all tenant tables, enforced by `TenantContext` + `BelongsToOrganization` Global Scope + Laravel Policies.
-- Users belonging to multiple organizations can switch via sidebar switcher (`POST /organizations/switch`); attempting to switch to an unauthorized organization returns `403 Forbidden`.
-- All public routes and URLs use `ULID` identifiers — never sequential numeric IDs.
+- Data perusahaan A dan perusahaan B dipisahkan secara ketat di sistem (disebut _multi-tenancy_: satu aplikasi melayani banyak perusahaan tanpa data pernah tercampur).
+- Satu akun yang bekerja di 2 perusahaan dapat berpindah workspace lewat menu samping; mencoba pindah ke perusahaan lain yang bukan haknya otomatis ditolak (`403 Forbidden`).
 
-### FR-03: Master Data (Departments, Multi-Branch Managers, Vendors, Optional Item Catalog)
+### F-03: Undang Anggota Tim (_Team Invites_)
 
-- **Departments / Branches:** Code, Name, active flag, primary manager, plus `department_managers` pivot so **1 Approver can oversee multiple branches/departments**.
-- **Vendors:** Code, Name, Contact, Email, WhatsApp number, Address, Tax ID (NPWP/TIN), Bank details, Default Payment Terms (days), active status, and vendor spend history view.
-- **Optional Item Catalog (`catalog_items`):** SKU/code (optional), Item Name, Default Unit (`pcs`, `kg`, `dus`, `bulan`, `paket`), Purchase Type (`goods` / `service`), Default Vendor (optional), Last Reference Unit Price, active flag.
-    - _Auto-learning UX:_ When a PO is issued for a catalog item, optionally update `last_unit_price` so future PR estimates stay accurate.
+- Owner/Admin dapat mengundang rekan kerja cukup dengan memasukkan **Email, Peran, dan Departemen**.
+- Sistem mengirim tautan undangan (berlaku 7 hari); jika email sudah terdaftar di Pengadaan, anggota bisa langsung bergabung saat menerima undangan.
 
-### FR-04: Department Budgets & Real-Time Budget Guardrail Engine
+### F-04: Pengaturan Perusahaan & Identitas PO
 
-- Budgets allocated per Department for a period (`monthly`, `quarterly`, `annual`) with currency and `allocated_amount` (`DECIMAL(18,2)`).
-- **Exact Budget Math (Real-Time):**
-    - **Allocated:** Budget limit for the active period matching the PR's date.
-    - **Committed:** Sum of PRs in `pending_approval` or `approved` (not yet converted) + open POs (not yet matched/invoiced).
-    - **Spent:** Sum of Vendor Invoices in `matched` or `override_approved` status (regardless of whether cash payment is completed, as the liability is finalized).
-    - **Available:** `Allocated - Committed - Spent`.
-- **Commitment Lifecycle & Concurrency Safety:**
-    - Budget is **reserved (`Committed`) immediately upon PR Submission** inside a MySQL transaction with pessimistic row lock (`SELECT ... FOR UPDATE` on the `budgets` row) to prevent concurrent over-spend.
-    - If PR is **Rejected** or **Cancelled** (or PO is **Cancelled**), committed amount is **automatically released**.
-    - When `Available < PR Total`:
-        - In **`warn`** mode: Shows clear warning banner, allows submission, and tags PR with `over_budget_flagged = true` (highlighted prominently to Approvers!).
-        - In **`block`** mode: Prevents submission with clear remaining-budget breakdown until PR amount is lowered or Finance increases budget.
+- Owner/Admin bisa mengatur **Logo Perusahaan** (tampil di PDF PO), **Mata Uang Default**, **Bahasa Default**, **Label & Tarif Pajak (`PPN 11%` / `VAT`)**, **Format Nomor Dokumen (`PR-`, `PO-`, `GRN-`)**, **Mode Anggaran (`Peringatan` vs `Blokir`)**, **Toleransi Selisih Harga Invoice (default `1%`)**, dan **Integrasi WhatsApp/Slack**.
 
-### FR-05: Configurable Multi-Level Approval Rules Engine
+### F-05: Master Data (Departemen Multi-Cabang, Vendor & Katalog Item Opsional)
 
-- Rules scoped by `department_id` (specific department overrides global org default), `min_amount`, `max_amount` (nullable = infinity), `priority`, and active flag.
-- Each rule defines ordered steps (`step_order`: 1, 2, 3...) resolving to: `department_manager`, `specific_user`, `role_finance`, or `role_owner`.
-- **Smart Routing Edge Cases:**
-    - If the Requester is also the resolved Approver on a step, auto-skip self-approval (unless they are the sole owner/approver in a small org, in which case allow explicit self-confirm).
-    - Duplicate consecutive approvers across steps are automatically deduplicated.
+- **Departemen/Cabang:** Mendukung 1 manajer membawahi beberapa cabang sekaligus.
+- **Daftar Vendor:** Simpan PIC, Email, No. WhatsApp, NPWP/Tax ID, rekening bank, dan termin pembayaran (misal NET 14 / NET 30).
+- **Katalog Item Opsional:** Menyimpan daftar barang & jasa yang sering dibeli beserta harga terakhir & vendor langganan — bersifat membantu (_autocomplete_), jadi staf **tetap boleh mengetik barang bebas** untuk pembelian mendadak.
 
-### FR-06: Purchase Request (PR) — Goods vs. Service & Hybrid Line Items
+### F-06: Anggaran Departemen & Penjaga Batas Belanja (_Budget Guardrail_)
 
-- Requester creates a PR with: Title, Department (scoped to accessible departments), **Purchase Type** (`goods` = physical delivery / 3-Way Match, or `service` = jasa/langganan / 2-Way Match), Needed-by Date, Justification, optional Suggested Vendor, Currency, Tax Rate, and line items.
-- **Hybrid Line Items:** User can search & pick from **Item Catalog** (auto-filling unit, price, vendor) **OR** type free-text ad-hoc item name, unit, quantity, and estimated unit price.
-- Live **Budget Impact Bar** updates client-side as line items change, showing remaining department budget before & after this PR.
-- Draft PRs can be edited/deleted by requester; once submitted (`pending_approval`), line items are locked.
+- Setiap departemen punya anggaran bulanan, kuartalan, atau tahunan.
+- Cara kerja angka anggaran secara real-time:
+    - **Alokasi (_Allocated_):** Total anggaran yang ditetapkan.
+    - **Terikat (_Committed_):** Uang yang langsung "dipesan" begitu PR diajukan (_Pending Approval_ / _Approved_ / _PO Terbuka_). Jika PR ditolak atau dibatalkan, dana ini **otomatis kembali utuh**.
+    - **Terpakai (_Spent_):** Total Invoice Vendor yang sudah dinyatakan cocok (_Matched_ / _Override_).
+    - **Tersedia (_Available_):** `Alokasi - Terikat - Terpakai`.
+- Dilengkapi penguncian baris database (_row locking_) sehingga bila 2 staf mengajukan PR bersamaan di detik yang sama, anggaran tetap tidak bisa dijebol.
 
-### FR-07: 1-Click Signed Magic-Link Approval (In-App, Email, WhatsApp, Slack)
+### F-07: Aturan Persetujuan Berjenjang (_Approval Rules Builder_)
 
-- On PR submission, notify only the **currently active step's approver** via configured channels:
-    - In-App Approval Inbox (`/approvals`)
-    - Email with itemized summary + signed review/approval link
-    - WhatsApp Adapter (`WhatsAppDriverInterface`: `LogDriver`, `FonnteDriver`, `MetaCloudDriver`)
-    - Optional Slack Incoming Webhook (Block Kit summary card)
-- **Public Magic-Link Security (`/approve/{token}`):**
-    - Cryptographically random 64-char token stored as `SHA-256` hash (`magic_action_tokens`), single-use, 72-hour expiry.
-    - `GET /approve/{token}` renders a mobile-first read-only review screen (PR summary, items, budget impact bar, over-budget badge) with explicit **Approve** and **Reject (requires reason)** `POST` buttons — immune to email link scanners/pre-fetchers!
-    - Records `decided_via`, `decided_ip`, `decided_at`, and appends to `audit_logs`.
+- Admin/Owner bisa menyusun aturan siapa yang harus menyetujui berdasarkan **Departemen** dan **Rentang Nominal** (contoh: `< Rp 5 juta` cukup Manajer Cabang; `>= Rp 5 juta` harus Manajer Cabang → lalu Finance → lalu Owner).
+- Jika pemohon kebetulan juga merupakan penyetuju di salah satu tahap, sistem otomatis melewati tahap persetujuan dirinya sendiri agar tidak terjadi _self-approval_ (kecuali bila hanya ada 1 pemilik di perusahaan).
 
-### FR-08: Purchase Order (PO) Conversion & Branded Bilingual PDF
+### F-08: Pengajuan Permintaan Beli (PR) & Revisi PR Ditolak
 
-- **1 PR = 1 PO Conversion:**
-    - If PR has `suggested_vendor_id` set → upon final approval, automatically generate a PO (`status = issued`) with atomic sequential number (`PO-2026-0001` via row lock on `organizations.po_next_number`).
-    - If PR has **no vendor** → PR stays in `approved` ("Ready for PO Assignment" queue); Finance/Admin selects Vendor, confirms final unit prices/payment terms, and clicks **Issue PO** (transitioning PR → `converted_to_po`).
-- **Branded Bilingual PO PDF:** Generated asynchronously via Redis queue (`dompdf`), containing org logo, company/vendor details, NPWP/TIN, itemized breakdown, tax (`PPN`/`VAT`), payment terms, shipping address (for `goods`), and a QR code linking to PO verification.
+- Pemohon memilih tipe pembelian (**Barang Fisik** atau **Jasa/Langganan**), departemen, tanggal dibutuhkan, vendor (opsional), dan rincian barang (bisa pilih dari Katalog atau ketik bebas).
+- Muncul **Bilah Dampak Anggaran** secara langsung sebelum tombol ajukan ditekan.
+- Jika PR ditolak, pemohon cukup klik **"Revisi / Duplikat ke PR Baru"** untuk menyalin seluruh isi PR, memperbaiki nominal/vendor, lalu mengajukan ulang tanpa mengetik dari nol.
 
-### FR-09: Zero-Login Vendor Magic Link (`/v/po/{token}`)
+### F-09: Persetujuan 1-Klik Lewat Email, WhatsApp & Slack (_Magic Link_)
 
-- Sending a PO emails/WhatsApps the vendor the PO PDF + an expiring signed link (valid 30 days or until PO closed).
-- Without creating an account, the vendor can:
-    1. View PO details & download official PO PDF.
-    2. Click **Confirm Order** (sets `status = vendor_confirmed`, records `vendor_confirmed_at`, optional ETA date & vendor note).
-    3. **Upload Vendor Invoice** (Invoice #, Invoice Date, Due Date, billed quantities/unit prices, tax, PDF/JPG attachment max 10MB stored on private disk).
-- Duplicate `(organization_id, vendor_id, invoice_number)` submissions are blocked with a clear bilingual error.
+- Saat PR diajukan, sistem hanya mengirim notifikasi ke **penyetuju tahap aktif saat ini** melalui In-App, Email, WhatsApp (adapter fleksibel: Log/Fonnte/Meta Cloud), dan Slack Webhook.
+- Tautan persetujuan aman (`/approve/{token}`) memakai kode acak terenkripsi (_hash_), hanya berlaku 1 kali pakai (kadaluarsa 72 jam), dan menampilkan layar ringkas ramah HP untuk menekan tombol **Setujui** atau **Tolak (wajib alasan)** tanpa perlu login.
 
-### FR-10: Goods Receipt (GRN), Service Acceptance & Automated 3-Way / 2-Way Match
+### F-10: Pesanan Pembelian (PO) & PDF Resmi Berlogo
 
-- **For `purchase_type = goods` (3-Way Match):**
-    - Staff records one or more **Goods Receipts (GRN)** against a PO (partial & multi-shipment supported), capturing `delivery_note_number` (No. Surat Jalan), photo/PDF proof, per-line `quantity_received`, and condition notes.
-    - PO transitions automatically: `vendor_confirmed` / `sent` → `partially_received` → `received`.
-    - **3-Way Match Engine** compares **PO** vs. **Cumulative GRN Received Qty** vs. **Vendor Invoice**:
-        - `matched` if for every line: `qty_billed <= qty_received` AND `|unit_price_billed - po_unit_price| / po_unit_price <= tolerance%` AND invoice total matches within tolerance.
-        - Otherwise `variance_detected` with structured flags: `not_yet_received`, `qty_overbilled`, `price_mismatch`, `tax_mismatch`.
-- **For `purchase_type = service` (2-Way Match):**
-    - No GRN/Surat Jalan required; Requester or Approver clicks **Confirm Service Completed** (optional completion note/deliverable attachment).
-    - **2-Way Match Engine** compares **PO** vs. **Vendor Invoice** within `invoice_tolerance_percent` (flags `service_not_confirmed`, `price_mismatch`, `total_mismatch`).
-- **Finance Exception Handling & Payment Tracking:**
-    - Finance can **Override & Approve Variance** with a mandatory justification (logged permanently in `audit_logs`), or reject/request revision.
-    - Finance updates `payment_status`: `unpaid` → `scheduled` → `paid` (with paid timestamp + payment proof attachment).
+- Setelah tahap persetujuan terakhir disetujui:
+    - Jika vendor sudah dipilih → sistem otomatis membuat PO dengan nomor urut rapi (`PO-2026-0001`).
+    - Jika vendor belum dipilih → PR masuk ke antrean Finance/Admin untuk memilih vendor & memastikan harga final sebelum PO diterbitkan.
+- Sistem menghasilkan **PDF PO Bilingual** lengkap dengan logo perusahaan, rincian pajak, termin pembayaran, alamat kirim, dan QR verifikasi.
 
-### FR-11: Executive Dashboard, Audit Trail, Accounting Exports & i18n
+### F-11: Tautan Vendor Tanpa Login (`/v/po/{token}`)
 
-- **Dashboard:** Role-scoped KPIs (Active Budget & utilization bar, Pending Approvals count + quick inbox, Open POs value, Flagged Match Variances, Upcoming Due Invoices), recent PRs, and audit timeline.
-- **Immutable Audit Trail (`/audit-logs`):** Append-only log searchable by event, actor, and document number (no update/delete endpoints exist).
-- **Accounting-Ready Exports:** Filtered CSV/Excel exports of POs and Matched/Paid Invoices with column presets tailored for **Accurate**, **Mekari Jurnal**, **Xero**, and **QuickBooks**.
-- **Bilingual UI (`id` / `en`):** Instant toggle persisted to `users.locale` (and session for guests), affecting UI copy, email/WA notifications, and PO PDF language.
+- Vendor menerima PDF PO + tautan aman lewat Email/WhatsApp.
+- Tanpa membuat akun, vendor dapat: (1) Mengunduh PDF PO, (2) Menekan **Konfirmasi Pesanan** beserta estimasi tanggal kirim (ETA), dan (3) **Mengunggah Tagihan/Invoice (PDF/Foto)** beserta nomor invoice langsung ke antrean pencocokan Finance.
+
+### F-12: Penerimaan Barang (GRN), Konfirmasi Jasa & Pencocokan Otomatis (3-Way / 2-Way Match)
+
+- **Untuk Barang Fisik (_3-Way Match_):** Staf cabang mencatat barang yang datang (mendukung pengiriman bertahap/parsial, nomor Surat Jalan, dan foto bukti). Sistem otomatis membandingkan **PO vs Total GRN vs Invoice Vendor**.
+- **Untuk Jasa/Langganan (_2-Way Match_):** Pemohon/Manajer cukup klik **Konfirmasi Jasa Selesai**. Sistem otomatis membandingkan **PO vs Invoice Vendor**.
+- Jika ada selisih jumlah atau harga di atas batas toleransi (misal > 1%), status otomatis ditandai **Ada Selisih (_Variance Detected_)**. Finance dapat meminta revisi vendor atau melakukan **Override dengan alasan wajib** (tercatat permanen di Log Audit), lalu memperbarui status pembayaran (_Belum Bayar → Dijadwalkan → Lunas + bukti transfer_).
+
+### F-13: Dasbor Eksekutif, Log Audit Permanen & Export Akuntansi
+
+- Dasbor menampilkan ringkasan sesuai hak akses (Anggaran Aktif, Antrean Persetujuan Anda, PO Aktif, Selisih Invoice, serta aktivitas terbaru).
+- **Log Audit Permanen:** Mencatat setiap aksi penting (siapa, kapan, IP, perubahan nilai lama → baru) dan tidak dapat dihapus.
+- **Export CSV/Excel:** Siap import ke **Accurate, Mekari Jurnal, Xero, dan QuickBooks**.
 
 ---
 
-## 5. Monetization, Trial & Quota Rules
+## 6. Paket Harga SaaS & Aturan Masa Uji Coba
 
-### 5.1 Pricing Tiers (IDR & USD)
+| Paket       | Indonesia (IDR / bln) | Global (USD / bln) | Maks. User | Maks. Departemen | Maks. PO / Bulan | Fitur Utama                                                                |
+| ----------- | --------------------: | -----------------: | ---------: | ---------------: | ---------------: | -------------------------------------------------------------------------- |
+| **Starter** |            Rp 399.000 |               \$29 |         10 |                5 |              100 | Alur inti PR → PO → 3-Way/2-Way Match, Email Magic Link, Vendor Magic Link |
+| **Growth**  |            Rp 999.000 |               \$79 |         35 |               15 |              500 | + Approval WhatsApp & Slack, Export Akuntansi, Katalog Item                |
+| **Scale**   |          Rp 2.490.000 |              \$199 |        150 |      Tanpa Batas |            5.000 | + Kustomisasi Branding PO, Analitik Multi-Cabang, Prioritas Support        |
 
-| Tier        | Indonesia (IDR / bln) | Global (USD / mo) | Max Active Users | Max Departments | Max POs / Month | Key Unlocked Features                                                            |
-| ----------- | --------------------: | ----------------: | ---------------: | --------------: | --------------: | -------------------------------------------------------------------------------- |
-| **Starter** |            Rp 399.000 |              \$29 |               10 |               5 |             100 | Core PR → Approval → PO → 3-Way/2-Way Match, Email Magic Link, Vendor Magic Link |
-| **Growth**  |            Rp 999.000 |              \$79 |               35 |              15 |             500 | + WhatsApp & Slack Approval, Accounting Export Presets, Item Catalog             |
-| **Scale**   |          Rp 2.490.000 |             \$199 |              150 |       Unlimited |           5.000 | + Custom PO Branding/Terms, Multi-Branch Analytics, Priority Support             |
-
-### 5.2 Trial, Read-Only Expiry & Dual-Gateway Billing
-
-- **14-Day Free Trial:** Full **Growth** feature set, no credit card required at signup.
-- **Expired Trial / Past-Due Behavior (Read-Only Grace Mode):**
-    - Users can still log in, view all historical PRs/POs/Invoices/Audit Logs, and export CSVs/PDFs (zero hostage data!).
-    - Creating/submitting new PRs, issuing POs, or inviting new members returns a friendly upgrade banner (`402/403` guarded by `PlanQuotaService`).
-- **Dual-Gateway Billing Adapter (`BillingGatewayInterface`):**
-    - **Indonesia (`IDR`):** Midtrans (Snap — QRIS, Virtual Account BCA/Mandiri/BNI/BRI, GoPay) or Xendit.
-    - **Global (`USD`):** Lemon Squeezy or Paddle (Merchant of Record handling global VAT/Sales Tax automatically).
-    - **Dev/Testing:** `SandboxBillingGateway` for automated verification without live keys.
-    - Webhooks verify HMAC signatures and enforce idempotency on `gateway_event_id`.
+- **Uji Coba 14 Hari Gratis:** Tanpa kartu kredit, langsung menikmati fitur paket **Growth**.
+- **Saat Uji Coba Habis (Mode Baca Saja / _Read-Only_):** Data perusahaan tetap aman, bisa dilihat dan di-export kapan saja — hanya tombol buat PR/PO baru dan undang anggota yang dikunci sampai pengguna upgrade.
+- **Dual Payment Gateway:** **Midtrans/Xendit** (QRIS & Virtual Account untuk IDR) + **Lemon Squeezy/Paddle** (Kartu Kredit/PayPal & pajak global otomatis untuk USD).
 
 ---
 
-## 6. Domain Workflows & Data Model Diagrams
+## 7. Standar Teknis, Kualitas Kode & Peta Database (≤ 12 Karakter)
 
-### 6.1 End-to-End Business Flow (Goods 3-Way vs. Service 2-Way)
+Bagian ini menjelaskan aturan teknis dengan bahasa sederhana agar proyek selalu cepat, aman, rapi, dan mudah dirawat:
+
+### 7.1 Aturan Anti-Konflik Migration & Nama Tabel/Kolom ≤ 12 Karakter
+
+- **5 Tabel Bawaan Laravel 13 & Fortify tetap utuh** (`users`, `cache`, `jobs`, `passkeys`, `two_factor`) agar keamanan Login, 2FA, dan Passkey tidak pernah rusak.
+- **Seluruh 23 tabel buatan kita dan seluruh kolom buatan kita wajib ≤ 12 karakter** (termasuk kolom tambahan di `users`: `curr_org_id` & `locale`), dijaga otomatis oleh **Automated Test (`SchemaNamingConventionTest`)** setiap kali test dijalankan!
+- **Anti Konflik Migration:** Tidak pernah membuat file migration duplikat untuk tabel yang sudah ada; untuk perubahan ke depan selalu mengecek keberadaan tabel/kolom lebih dulu dan memakai migration perubahan (`alter`) yang aman.
+
+|  No | Nama Tabel (≤ 12)  | Fungsi Sederhana               | Contoh Kolom Kunci (Semua ≤ 12 Karakter)                                                                                      |
+| --: | ------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+|   1 | `orgs` (4)         | Data perusahaan / workspace    | `id`, `ulid`, `name`, `slug`, `logo_path`, `currency`, `tax_lbl`, `tax_pct`, `budget_mode`, `tol_pct`, `trial_end`            |
+|   2 | `org_users` (9)    | Anggota & peran di perusahaan  | `id`, `org_id`, `user_id`, `dept_id`, `role`, `wa_phone`, `is_active`                                                         |
+|   3 | `org_invites` (11) | Undangan anggota via email     | `id`, `org_id`, `dept_id`, `invited_by`, `email`, `role`, `token_hash`, `expires_at`, `accepted_at`                           |
+|   4 | `depts` (5)        | Departemen / cabang            | `id`, `org_id`, `code`, `name`, `mgr_id`, `is_active`                                                                         |
+|   5 | `dept_mgrs` (9)    | Manajer multi-cabang           | `id`, `org_id`, `dept_id`, `user_id`                                                                                          |
+|   6 | `budgets` (7)      | Alokasi anggaran departemen    | `id`, `org_id`, `dept_id`, `period_type`, `start_dt`, `end_dt`, `currency`, `alloc_amt`, `notes`                              |
+|   7 | `vendors` (7)      | Daftar vendor / supplier       | `id`, `org_id`, `code`, `name`, `pic_name`, `email`, `wa_phone`, `tax_id`, `bank_name`, `bank_acct`, `pay_days`               |
+|   8 | `items` (5)        | Katalog barang & jasa opsional | `id`, `org_id`, `sku`, `name`, `unit`, `buy_type`, `vendor_id`, `currency`, `last_price`, `is_active`                         |
+|   9 | `aprv_rules` (10)  | Aturan persetujuan berjenjang  | `id`, `org_id`, `dept_id`, `name`, `min_amt`, `max_amt`, `priority`, `is_active`                                              |
+|  10 | `aprv_steps` (10)  | Tahapan di dalam aturan        | `id`, `rule_id`, `step_no`, `aprv_type`, `aprv_uid`                                                                           |
+|  11 | `prs` (3)          | Permintaan Beli (PR)           | `id`, `ulid`, `org_id`, `pr_no`, `req_uid`, `dept_id`, `vendor_id`, `buy_type`, `title`, `total_amt`, `status`, `over_bgt`    |
+|  12 | `pr_items` (8)     | Rincian item PR                | `id`, `pr_id`, `item_id`, `item_name`, `unit`, `qty`, `unit_price`, `line_total`                                              |
+|  13 | `pr_aprvs` (8)     | Progres persetujuan PR         | `id`, `org_id`, `pr_id`, `step_no`, `aprv_uid`, `status`, `note`, `decided_at`, `via`, `ip_addr`                              |
+|  14 | `magic_links` (11) | Token link aman tanpa login    | `id`, `org_id`, `token_hash`, `act_type`, `tgt_type`, `tgt_id`, `actor_id`, `expires_at`, `used_at`                           |
+|  15 | `pos` (3)          | Pesanan Pembelian (PO)         | `id`, `ulid`, `org_id`, `po_no`, `pr_id`, `vendor_id`, `dept_id`, `buy_type`, `total_amt`, `status`, `v_conf_at`, `svc_ok_at` |
+|  16 | `po_items` (8)     | Rincian item PO                | `id`, `po_id`, `item_id`, `item_name`, `unit`, `qty_ord`, `qty_rcv`, `unit_price`, `line_total`                               |
+|  17 | `grns` (4)         | Penerimaan barang (GRN)        | `id`, `ulid`, `org_id`, `grn_no`, `po_id`, `rcv_uid`, `rcv_at`, `sj_no`, `file_path`                                          |
+|  18 | `grn_items` (9)    | Rincian barang diterima        | `id`, `grn_id`, `po_item_id`, `qty_rcv`, `cond_note`                                                                          |
+|  19 | `invoices` (8)     | Invoice vendor & status match  | `id`, `ulid`, `org_id`, `po_id`, `vendor_id`, `inv_no`, `total_amt`, `match_stat`, `match_json`, `pay_stat`, `paid_at`        |
+|  20 | `inv_items` (9)    | Rincian baris invoice          | `id`, `inv_id`, `po_item_id`, `item_name`, `qty_bill`, `unit_price`, `line_total`                                             |
+|  21 | `audit_logs` (10)  | Jejak audit permanen           | `id`, `org_id`, `actor_uid`, `actor_lbl`, `event`, `aud_type`, `aud_id`, `old_json`, `new_json`, `ip_addr`                    |
+|  22 | `plans` (5)        | Paket langganan SaaS           | `id`, `code`, `name`, `max_users`, `max_depts`, `max_pos`, `price_idr`, `price_usd`                                           |
+|  23 | `subs` (4)         | Langganan aktif perusahaan     | `id`, `org_id`, `plan_id`, `gateway`, `gw_sub_id`, `currency`, `status`, `trial_end`, `start_at`, `end_at`                    |
+
+### 7.2 Aturan Anti N+1 Query (Kecepatan Aplikasi)
+
+_Apa itu N+1 Query?_ Bayangkan menampilkan 50 baris PR, lalu aplikasi melakukan 50 kali panggilan database terpisah untuk mencari nama departemennya — halaman jadi lambat.
+
+- **Solusi Otomatis Kita:** Mengaktifkan `Model::shouldBeStrict(! app()->isProduction())` (termasuk `preventLazyLoading`) di Laravel 13. Setiap relasi wajib di-load sekaligus di awal (_eager loading_ dengan `with(...)`), dan jika lupa, test otomatis langsung mendeteksi sebelum kode selesai.
+
+### 7.3 Arsitektur Komponen Reusable (Anti Kode Dobel)
+
+- **Frontend (React):** Semua elemen UI yang dipakai di banyak halaman dijadikan 1 komponen bersama di `resources/js/components/pengadaan/`:
+    - `PageHeader` (judul halaman, deskripsi, tombol aksi kanan)
+    - `FormDialog` (popup form standar dengan tombol Batal/Simpan & loading state)
+    - `FormField` (label, input, pesan error aksesibel otomatis `aria-invalid` + `aria-describedby`)
+    - `RadioCardGroup` (pilihan radio kartu untuk 2–5 opsi)
+    - `DataTable` & `EmptyState` (tabel responsif & tampilan kosong seragam)
+    - `StatusBadge` (warna & label status PR/PO/Invoice terpusat)
+    - `BudgetProgressBar` (bilah progres pemakaian anggaran)
+    - `LocaleToggle` (tombol ganti bahasa ID/EN terpusat)
+- **Backend (Laravel 13):** Validasi dipisah ke `FormRequest`, otorisasi di `Policies`, penomoran dokumen di `SequenceService`, pencatatan audit di `AuditLogger`, dan perhitungan uang selalu memakai `DECIMAL(18,2)` (bukan `float` agar tidak pernah meleset 1 rupiah pun).
+
+### 7.4 Standar Penulisan Commit Message & Aturan Otomatis untuk AI
+
+Agar riwayat perubahan kode (_Git History_) selalu rapi, mudah dibaca tim maupun manusia di masa depan, dan bisa di-generate otomatis secara konsisten oleh AI, seluruh commit **wajib** mengikuti format berikut:
+
+```text
+<Tipe> (<Modul>): <Ringkasan singkat dalam Bahasa Indonesia, maks. 72 karakter>
+```
+
+**Daftar 10 Tipe Commit Resmi:**
+
+| Tipe       | Kapan Digunakan                                   | Contoh Penulisan yang Benar                                      |
+| ---------- | ------------------------------------------------- | ---------------------------------------------------------------- |
+| `Feat`     | Menambah fitur atau opsi baru                     | `Feat (PR): Tambah opsi tipe pembelian barang dan jasa`          |
+| `Fix`      | Memperbaiki bug atau perilaku salah               | `Fix (Anggaran): Perbaiki pengembalian dana saat PR ditolak`     |
+| `Refactor` | Merapikan struktur kode tanpa ubah fitur          | `Refactor (UI): Ekstrak komponen FormDialog reusable`            |
+| `Style`    | Ubah tampilan, warna, tema, atau format           | `Style (Tema): Terapkan gaya Swiss Editorial Ledger`             |
+| `DB`       | Tambah/ubah migration (≤ 12 karakter) atau seeder | `DB (Tim): Tambah tabel org_invites untuk undangan email`        |
+| `Perf`     | Optimasi kecepatan atau perbaikan N+1 query       | `Perf (Dasbor): Tambah eager loading relasi departemen`          |
+| `Test`     | Tambah atau perbaiki automated test Pest          | `Test (Skema): Tambah penjaga otomatis panjang nama 12 karakter` |
+| `Docs`     | Ubah PRD, README, atau panduan proyek             | `Docs (PRD): Tambah standar tema visual dan aturan commit`       |
+| `Chore`    | Konfigurasi rutin, aturan AI, atau update paket   | `Chore (Rules): Tambah AGENTS.md dan git hook commit-msg`        |
+| `Build`    | Perubahan konfigurasi Vite, Composer, atau CI     | `Build (Vite): Rapikan konfigurasi bundle produksi`              |
+
+**Daftar Nama `<Modul>` Baku:** `Auth`, `Onboarding`, `Tenant`, `Departemen`, `Anggaran`, `Vendor`, `Katalog`, `Aturan`, `PR`, `Approval`, `PO`, `GRN`, `Invoice`, `Match`, `Tim`, `Pengaturan`, `Billing`, `Dasbor`, `UI`, `Tema`, `DB`, `Skema`, `PRD`, `Rules`, `CI`.
+
+**Penegakan Otomatis (3 Lapisan):**
+
+1. **`AGENTS.md`** di root proyek & **`.agents/rules/`** → dibaca otomatis oleh setiap AI agent yang membuka folder proyek ini.
+2. **`.githooks/commit-msg`** → skrip penjaga otomatis yang menolak commit dengan format asal-asalan (misal `"update"`, `"fix"`, `"wip"`) sekaligus menampilkan contoh format yang benar.
+3. **Diabaikan otomatis untuk commit sistem:** Commit otomatis bawaan Git seperti `Merge ...` atau `Revert ...` tetap diizinkan agar tidak menghambat kerja cabang (_branching_).
+
+---
+
+## 8. Diagram Alur Bisnis Utama
 
 ```mermaid
 flowchart TD
-    PR["Requester creates PR (Hybrid Catalog or Free-Text)"] --> TYPE{"Purchase Type?"}
-    TYPE -- "Goods (Barang)" --> BG["Budget Guard Check + Row Lock (Committed)"]
-    TYPE -- "Service (Jasa)" --> BG
-    BG -- "Over Budget (Block Mode)" --> BLK["Submission Blocked"]
-    BG -- "OK / Soft Warning" --> APP["Multi-Level Approval Engine (In-App / Email / WA / Slack)"]
-    APP -- "Rejected" --> REL["PR Rejected -> Budget Committed Released"]
-    APP -- "All Steps Approved" --> VCHK{"Vendor Selected?"}
-    VCHK -- "No" --> FINQ["Finance Vendor Assignment Queue"]
-    FINQ --> PO["Issue PO + Branded PDF + Vendor Magic Link"]
-    VCHK -- "Yes" --> PO
-    PO --> VPORT["Vendor Magic Link: Confirm PO + Upload Invoice"]
-    PO --> REC{"Goods or Service?"}
-    REC -- "Goods" --> GRN["Record GRN (Partial/Full + Surat Jalan)"]
-    REC -- "Service" --> SVC["Confirm Service Completed"]
-    GRN --> MATCH3["3-Way Match Engine (PO vs GRN vs Invoice)"]
-    SVC --> MATCH2["2-Way Match Engine (PO vs Invoice)"]
-    VPORT --> MATCH3
-    VPORT --> MATCH2
-    MATCH3 --> FIN["Matched / Variance Override -> Budget Committed to Spent -> Paid"]
-    MATCH2 --> FIN
-```
-
-### 6.2 Core State Machines
-
-```mermaid
-stateDiagram-v2
-    [*] --> draft
-    draft --> pending_approval : Submit (Reserve Budget)
-    draft --> cancelled : Cancel
-    pending_approval --> approved : Final Step Approved
-    pending_approval --> rejected : Any Step Rejected (Release Budget)
-    pending_approval --> cancelled : Requester Cancels (Release Budget)
-    approved --> converted_to_po : PO Issued
-    converted_to_po --> [*]
-```
-
-### 6.3 Core Entity Relationship Diagram (Updated for PRD v1.0)
-
-```mermaid
-erDiagram
-    organizations ||--o{ organization_members : has
-    users ||--o{ organization_members : joins
-    organizations ||--o{ departments : has
-    departments ||--o{ department_managers : overseen_by
-    users ||--o{ department_managers : manages
-    departments ||--o{ budgets : allocates
-    organizations ||--o{ vendors : manages
-    organizations ||--o{ catalog_items : stores
-    vendors ||--o{ catalog_items : default_for
-    organizations ||--o{ approval_rules : defines
-    approval_rules ||--o{ approval_rule_steps : steps
-    organizations ||--o{ purchase_requests : tracks
-    purchase_requests ||--o{ purchase_request_items : items
-    purchase_requests ||--o{ approval_steps : approvals
-    purchase_requests ||--o| purchase_orders : converts_to
-    purchase_orders ||--o{ purchase_order_items : items
-    purchase_orders ||--o{ goods_receipts : receives
-    purchase_orders ||--o{ vendor_invoices : billed_by
-    organizations ||--o{ magic_action_tokens : issues
-    organizations ||--o{ audit_logs : logs
-    organizations ||--o{ subscriptions : subscribes
-    plans ||--o{ subscriptions : defines
+    A["Pemohon buat PR (Katalog / Ketik Bebas)"] --> B["Cek Anggaran & Kunci Baris DB (Committed)"]
+    B -- "Melebihi Batas (Mode Blokir)" --> B1["Diblokir: Tampilkan Sisa Anggaran"]
+    B -- "Aman / Peringatan" --> C["Mesin Persetujuan Berjenjang"]
+    C --> D["Link 1-Klik via Email / WA / Slack / In-App"]
+    D -- "Ditolak" --> E["Anggaran Dikembalikan -> Bisa Duplikat/Revisi"]
+    D -- "Disetujui Penuh" --> F{"Vendor Sudah Dipilih?"}
+    F -- "Belum" --> G["Antrean Finance Pilih Vendor"]
+    G --> H["Terbitkan PO + PDF Berlogo + Link Vendor"]
+    F -- "Sudah" --> H
+    H --> I["Vendor Tanpa Login: Konfirmasi ETA & Upload Invoice"]
+    H --> J{"Tipe Pembelian?"}
+    J -- "Barang Fisik" --> K["Catat Penerimaan Barang (GRN + Surat Jalan)"]
+    J -- "Jasa / Langganan" --> L["Klik Konfirmasi Jasa Selesai"]
+    K --> M["3-Way Match Otomatis (PO vs GRN vs Invoice)"]
+    L --> N["2-Way Match Otomatis (PO vs Invoice)"]
+    I --> M
+    I --> N
+    M --> O["Cocok / Override Finance -> Anggaran Jadi Spent -> Lunas"]
+    N --> O
 ```
 
 ---
 
-## 7. Non-Functional Requirements, Tech Stack & Engineering Boundaries
+## 9. Roadmap Pengerjaan Bertahap
 
-### 7.1 Target Tech Stack & Laravel 13 Transition
-
-> [!NOTE]
-> **Framework Version Alignment:**
->
-> - Currently scaffolded in `D:\Yah gtu deh\web\Bussines\pengadaan`: **Laravel `v12.77.0`** (from `laravel/react-starter-kit v1.0.1`).
-> - **PRD Target:** **Laravel 13** (PHP 8.4.12 local Laragon fully supported; security fixes until March 2028).
-> - **Next Step Option:** Once you approve this PRD, you may either install a fresh **Laravel 13 + React Starter Kit** manually in `D:\Yah gtu deh\web\Bussines\pengadaan` (and we will port/build all PRD modules cleanly onto it using Laravel 13 conventions) OR ask me to upgrade the existing scaffold directly to Laravel 13.
-
-### 7.2 Performance, Security & Accessibility Targets
-
-- **Performance:** Dashboard initial load **< 300ms** server time (indexed queries, zero N+1 via eager loading); LCP **< 2.5s**; CLS **< 0.1**; PDF generation & notifications always dispatched asynchronously via Redis Queue.
-- **Security:**
-    - Zero cross-tenant leakage (enforced by Global Scope + Laravel Policies + automated `TenantIsolationTest`).
-    - Monetary math strictly `DECIMAL(18,2)` (and `DECIMAL(14,4)` quantities) — never floats for financial sums.
-    - Magic-link tokens hashed (`SHA-256`), time-bounded, rate-limited, and state changes strictly `POST`-only with CSRF protection.
-    - Private file storage for vendor invoices, Surat Jalan, and payment proofs served via authorized temporary signed URLs.
-- **Mobile & Accessibility:** Magic-link approval and GRN capture pages must work smoothly at **375px mobile width**, with `>= 48px` tap targets, `16px+` inputs (no iOS zoom), accessible error announcements, and WCAG AA contrast.
-
-### 7.3 Engineering Boundaries
-
-- **Always Do:** Write Pest/PHPUnit feature tests for every domain service (especially tenant isolation, RBAC visibility, budget locking, and 3-way/2-way match math); run `php artisan test` and `npm.cmd run build` before finishing any milestone; keep `lang/id/app.php` and `lang/en/app.php` in sync.
-- **Ask First:** Adding paid third-party SaaS SDKs, changing core pricing limits, or modifying destructive production migration history.
-- **Never Do:** Commit `.env` secrets or live API keys, trust client-submitted `organization_id` or unit totals without server recalculation, allow `GET` requests to mutate approval/PO state, or hard-delete audit logs.
-
----
-
-## 8. Execution Roadmap (Post-PRD Approval)
-
-| Phase                  | Target                                      | Key Deliverables                                                                                                                                                                                                               |
-| ---------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Phase 0**            | Laravel 13 Alignment                        | Fresh Laravel 13 + Inertia React (TS) + shadcn/ui + MySQL setup (manual by user or automated upgrade), copy PRD to `docs/PRD.md`, migrate Milestone 1 Multi-Tenancy + RBAC + Scoped Visibility (`department_managers`) + i18n. |
-| **Phase 1 (Week 2)**   | Master Data & Budget Guardrails             | CRUD Departments (multi-branch managers), Budgets + `BudgetGuardService` (row-locked `Committed`/`Spent`), Vendors, Optional `CatalogItem` CRUD, Visual Approval Rules Builder.                                                |
-| **Phase 2 (Week 3)**   | PR & 1-Click Magic-Link Approval            | Hybrid PR form (`goods` vs `service`, catalog + free-text, live budget impact), Multi-Level Approval Engine, In-App Inbox, Email + WhatsApp/Slack Adapters, Public `/approve/{token}` mobile screen.                           |
-| **Phase 3 (Week 4)**   | PO Conversion, PDF & Vendor Magic Link      | Auto-PO / Finance Vendor Assignment Queue, Atomic PO Numbering, Bilingual Branded PO PDF + QR, Zero-Login Vendor Magic Link (`/v/po/{token}`: Confirm PO + Upload Invoice).                                                    |
-| **Phase 4 (Week 5)**   | GRN, Service Acceptance & 3-Way/2-Way Match | Partial/Full GRN (with Surat Jalan upload), Service Completion confirmation, Automated 3-Way & 2-Way Match Engine, Variance Override with Audit Log, Payment Tracking.                                                         |
-| **Phase 5 (Week 6)**   | Dashboard, Exports & Audit Viewer           | Role-scoped Executive Dashboard, Accounting CSV/Excel export presets (Accurate/Jurnal/Xero/QuickBooks), Searchable Audit Log timeline.                                                                                         |
-| **Phase 6 (Week 7–8)** | Self-Serve SaaS Launch & Hardening          | 1-Click Instant Demo Sandbox, Bilingual Marketing Landing Page, 14-Day Trial + Read-Only Expiry + `PlanQuotaService`, Dual-Gateway Billing Adapters (Midtrans IDR + Lemon Squeezy USD), Full Security & E2E Verification.      |
+| Tahap                                          | Fokus Utama                                                                                                                                                                     | Hasil Nyata yang Bisa Diuji                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Tahap 1 (Refactor Standar PRD v2.0)**        | Standarisasi skema ≤ 12 karakter, Tema warna **Trust Ledger (60/30/10)**, `Model::shouldBeStrict()` anti N+1, Komponen Reusable UI, Undang Tim & Pengaturan Perusahaan          | Seluruh test Pest + Larastan Level 7 + `SchemaNamingConventionTest` + Build lulus 100% |
+| **Tahap 2 (PR & Persetujuan 1-Klik)**          | Form PR Hybrid (`Barang`/`Jasa`, Katalog + Ketik Bebas, Bilah Dampak Anggaran), Duplikat PR Ditolak, Mesin Approval Berjenjang, Antrean Persetujuan, Link 1-Klik Email/WA/Slack | PR lengkap bisa diajukan & disetujui 1 klik dari HP tanpa login                        |
+| **Tahap 3 (PO, PDF & Tautan Vendor)**          | Konversi PR → PO (otomatis & antrean pilih vendor Finance), PDF PO Bilingual berlogo + QR, Tautan Vendor Tanpa Login (Konfirmasi ETA + Upload Invoice)                          | Vendor bisa konfirmasi PO & kirim invoice tanpa bikin akun                             |
+| **Tahap 4 (GRN, Jasa & 3-Way/2-Way Match)**    | Pencatatan GRN parsial/penuh + Surat Jalan, Konfirmasi Jasa Selesai, Mesin 3-Way & 2-Way Match, Override Finance, Status Pembayaran                                             | Selisih harga/jumlah terdeteksi otomatis sebelum dibayar                               |
+| **Tahap 5 (Dasbor, Audit & Export Akuntansi)** | Dasbor analitik lengkap per role, Pencarian Log Audit permanen, Export CSV/Excel format Accurate/Jurnal/Xero/QuickBooks                                                         | Tim Finance siap tutup buku bulanan dalam 1 klik                                       |
+| **Tahap 6 (Self-Serve Launch & Billing)**      | Landing Page Bilingual, Demo Instan 1-Klik, Pembatasan Kuota & Mode Read-Only pasca Trial 14 Hari, Dual Payment Gateway (Midtrans IDR + Lemon Squeezy USD)                      | Produk siap diluncurkan untuk menggaet pelanggan berbayar pertama                      |
