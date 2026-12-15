@@ -1,0 +1,65 @@
+# Peta Inventaris Codebase Aktif (`CODEBASE_MAP.md`)
+
+> **Aturan Map-First (Wajib):** Baca file ini **sebelum** membuat model, controller, service, utility, atau komponen UI baru untuk mencegah duplikasi. File ini selalu diperbarui _in-place_ (ringkas `< 200` baris, bukan log kronologis).
+
+## 1. Backend — Domain, Support & Enums (`app/`)
+
+| Layer            | Nama                                                                                                                                     | Lokasi                                              | Tanggung Jawab Utama                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Domain Service   | `BudgetGuardService`                                                                                                                     | `app/Domain/Budget/Services/BudgetGuardService.php` | Hitung Allocated/Committed/Spent/Available & row-locking guardrail                             |
+| Domain DTO / Exc | `BudgetCheckResult`, `OverBudgetException`                                                                                               | `app/Domain/Budget/`                                | Hasil pengecekan batas anggaran & exception mode blokir                                        |
+| Support Media    | `ImageOptimizationService`, `ProcessedMedia`                                                                                             | `app/Support/Media/`                                | Optimasi gambar PHP 8.4 GD Native (anti Pixel Flood, strip EXIF, WebP+PNG/Thumb, private disk) |
+| Support Tenant   | `TenantContext`                                                                                                                          | `app/Support/TenantContext.php`                     | Resolusi organisasi aktif & peran user untuk isolasi multi-tenant                              |
+| Support Audit    | `AuditLogger`                                                                                                                            | `app/Support/AuditLogger.php`                       | Pencatatan audit trail permanen (`audit_logs`)                                                 |
+| Support Git/Docs | `CommitMessageValidator`, `DocsSyncAdvisor`                                                                                              | `app/Support/`                                      | Validasi format commit & pengingat sinkronisasi `docs/` saat pre-commit                        |
+| Enums            | `MediaPreset`, `OrganizationRole`, `PurchaseType`, `PurchaseRequestStatus`, `PurchaseOrderStatus`, `InvoiceMatchStatus`, `PaymentStatus` | `app/Enums/`                                        | Nilai baku domain & preset optimasi media (`Logo`, `Document`, `Thumbnail`)                    |
+
+## 2. Backend — Models (`app/Models/`, Skema ≤ 12 Karakter)
+
+- **Tenant Concern:** `Concerns\BelongsToOrganization` (global scope otomatis per `org_id`).
+- **Auth & Org:** `User`, `Organization` (`orgs`), `OrganizationMember` (`org_users`), `OrgInvite` (`org_invites`).
+- **Master Data:** `Department` (`depts`), `Budget` (`budgets`), `Vendor` (`vendors`), `CatalogItem` (`items`), `ApprovalRule` (`aprv_rules`), `ApprovalRuleStep` (`aprv_steps`).
+- **Transaksi Inti:** `PurchaseRequest` (`prs`), `PurchaseRequestItem` (`pr_items`), `ApprovalStep` (`pr_aprvs`), `MagicActionToken` (`magic_links`), `PurchaseOrder` (`pos`), `PurchaseOrderItem` (`po_items`), `GoodsReceipt` (`grns`), `GoodsReceiptItem` (`grn_items`), `VendorInvoice` (`invoices`), `VendorInvoiceItem` (`inv_items`).
+- **Audit & SaaS:** `AuditLog` (`audit_logs`), `Plan` (`plans`), `Subscription` (`subs`).
+
+## 3. Backend — Controllers, Requests & Routes (`routes/web.php`)
+
+| Modul               | Controller                                                                      | Route Utama                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Onboarding & Tenant | `OrganizationOnboardingController`, `OrganizationSwitchController`              | `/onboarding/organization`, `/organizations/switch`                                               |
+| Dasbor              | `DashboardController`                                                           | `GET /dashboard`                                                                                  |
+| Departemen & Cabang | `DepartmentController`                                                          | `GET/POST /departments`, `PATCH /departments/{department}`                                        |
+| Anggaran            | `BudgetController`                                                              | `GET/POST /budgets`                                                                               |
+| Vendor              | `VendorController`                                                              | `GET/POST /vendors`                                                                               |
+| Katalog Item        | `CatalogItemController`                                                         | `GET/POST /catalog-items`                                                                         |
+| Aturan Persetujuan  | `ApprovalRuleController`                                                        | `GET/POST /approval-rules`, `DELETE /approval-rules/{approvalRule}`                               |
+| Tim & Undangan      | `TeamController`                                                                | `GET /team`, `POST /team/invites`, `POST /invites/{token}/accept`, `PATCH /team/members/{member}` |
+| Pengaturan & Logo   | `OrgSettingsController`, `UploadOrgLogoRequest`                                 | `GET/PATCH /org-settings`, `POST/DELETE /org-settings/logo`                                       |
+| Media Private       | `MediaController`                                                               | `GET /media/org-logo/{orgUlid}`                                                                   |
+| Bahasa & Profil     | `LocaleController`, `Settings/ProfileController`, `Settings/SecurityController` | `POST /locale`, `/settings/*`                                                                     |
+
+## 4. Frontend — Komponen Reusable Pengadaan (`resources/js/components/pengadaan/`)
+
+| Komponen            | Fungsi                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `PageHeader`        | Judul halaman (`<h1>`), deskripsi, dan slot aksi kanan                                                      |
+| `FormField`         | Label, input aksesibel (`aria-invalid`, `aria-describedby`), dan pesan error                                |
+| `FormDialog`        | Modal dialog form standar dengan aksi Batal/Simpan & loading state                                          |
+| `RadioCardGroup`    | Pilihan radio kartu aksesibel (`<fieldset>` + `<legend>`) untuk 2–5 opsi                                    |
+| `BudgetProgressBar` | Bilah progres utilisasi anggaran dengan warna semantik                                                      |
+| `StatusBadge`       | Badge warna & label status PR/PO/Invoice terpusat                                                           |
+| `LocaleToggle`      | Pengalih bahasa ID/EN terpusat                                                                              |
+| `EmptyState`        | Tampilan data kosong seragam                                                                                |
+| `OptimizedImage`    | Pembungkus `<img>` wajib `width`/`height`/`alt` (anti-CLS, `loading="lazy"` default, `priority` khusus LCP) |
+
+## 5. Frontend — Utilities, Hooks & Entry (`resources/js/`)
+
+- **Entry & Lazy Layouts:** `resources/js/app.tsx` (`LazyAppLayout`, `LazyAuthLayout`, `LazySettingsLayout`).
+- **Utilities:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/utils.ts` (`cn`).
+- **Hooks:** `use-translation.ts`, `use-appearance.tsx`, `use-flash-toast.ts`, `use-mobile.tsx`, `use-current-url.ts`, `use-clipboard.ts`, `use-initials.tsx`, `use-two-factor-auth.ts`.
+- **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `onboarding/organization`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.
+
+## 6. Guardrails, Git Hooks & Test Suites
+
+- **Git Hooks (`.githooks/`):** `commit-msg` (`scripts/validate-commit-msg.php` — hard block format commit), `pre-commit` (`scripts/check-docs-sync.php` — non-blocking warning sinkronisasi `docs/`).
+- **Test Penjaga Utama (`tests/`):** `SchemaNamingConventionTest` (batas 12 karakter), `TenantIsolationTest`, `BudgetGuardTest`, `ImageOptimizationServiceTest`, `OrgLogoUploadTest`, `CommitMessageValidatorTest`, `DocsSyncAdvisorTest`.

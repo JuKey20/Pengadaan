@@ -1,16 +1,16 @@
-# Dokumen Kebutuhan Produk (PRD v2.2) — Pengadaan
+# Dokumen Kebutuhan Produk (PRD v2.3) — Pengadaan
 
-| Informasi Produk           | Keterangan                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Nama Aplikasi**          | **Pengadaan** _(Folder proyek: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                           |
-| **Versi Dokumen**          | v2.2 — Edisi Lengkap _(Tata Kelola Skill AI, Pipeline Media Aman, Lazy Loading 4-Lapis & Quality Gate 95–99+)_     |
-| **Jenis Produk**           | B2B SaaS — Aplikasi Kontrol Pengadaan & Persetujuan Belanja Perusahaan                                             |
-| **Target Pasar**           | Bilingual (**Bahasa Indonesia & English**); mulai dari Indonesia, siap pasar Global (USD)                          |
-| **Target Pengguna**        | Bisnis berkembang & multi-cabang (15–150 staf: F&B multi-outlet, klinik, startup, distributor/trading, agensi)     |
-| **Cara Mendapat Customer** | 100% Online / Daftar Mandiri (_Self-Serve_) dengan **Demo Instan 1-Klik** & **Uji Coba 14 Hari**                   |
-| **Teknologi Utama**        | **Laravel 13 (PHP 8.4+)**, Inertia v3, React 19 (TypeScript), Tailwind CSS v4, shadcn/ui, MySQL 8 / MariaDB, Redis |
-| **Tema Warna Resmi**       | **Trust Ledger** — 60% Alabaster `#F8FAFC` / 30% Deep Navy `#0F172A` / 10% Crisp Emerald `#059669`                 |
-| **Gaya Visual (Surface)**  | **Swiss Editorial Ledger** — Crisp Flat, garis presisi `1px`, angka sejajar (_tabular-nums_), 0% AI Slop           |
+| Informasi Produk           | Keterangan                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nama Aplikasi**          | **Pengadaan** _(Folder proyek: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                                              |
+| **Versi Dokumen**          | v2.3 — Edisi Lengkap _(Tata Kelola Skill AI, Media Aman, Lazy Loading 4-Lapis, Quality Gate 95–99+ & Memori Rekayasa Anti-Duplikasi)_ |
+| **Jenis Produk**           | B2B SaaS — Aplikasi Kontrol Pengadaan & Persetujuan Belanja Perusahaan                                                                |
+| **Target Pasar**           | Bilingual (**Bahasa Indonesia & English**); mulai dari Indonesia, siap pasar Global (USD)                                             |
+| **Target Pengguna**        | Bisnis berkembang & multi-cabang (15–150 staf: F&B multi-outlet, klinik, startup, distributor/trading, agensi)                        |
+| **Cara Mendapat Customer** | 100% Online / Daftar Mandiri (_Self-Serve_) dengan **Demo Instan 1-Klik** & **Uji Coba 14 Hari**                                      |
+| **Teknologi Utama**        | **Laravel 13 (PHP 8.4+)**, Inertia v3, React 19 (TypeScript), Tailwind CSS v4, shadcn/ui, MySQL 8 / MariaDB, Redis                    |
+| **Tema Warna Resmi**       | **Trust Ledger** — 60% Alabaster `#F8FAFC` / 30% Deep Navy `#0F172A` / 10% Crisp Emerald `#059669`                                    |
+| **Gaya Visual (Surface)**  | **Swiss Editorial Ledger** — Crisp Flat, garis presisi `1px`, angka sejajar (_tabular-nums_), 0% AI Slop                              |
 
 ---
 
@@ -336,6 +336,19 @@ Seluruh fitur yang menerima unggahan gambar atau dokumen (Logo Perusahaan F-04, 
 3. **Target Quality Gate Terukur (Patuh `antislop` R-40 — Wajib Diukur, Dilarang Diklaim Tanpa Bukti):**
     - **Halaman Publik / Landing Page:** Target Lighthouse Performance `≥ 95–99`, Accessibility `100`, Best Practices `100`, SEO `≥ 95`.
     - **Halaman Workspace Operasional:** Target LCP `< 1.8s`, INP `< 100ms`, CLS `0`, Accessibility `100`, Best Practices `100`, dan `0` console errors.
+
+### 7.8 Standar Pencatatan Perubahan, Log Error, Peta Codebase & ADR (Anti-Duplikasi & Anti-Repeat Error)
+
+Agar setiap developer maupun AI agent tidak pernah membangun fitur/helper duplikat dan tidak mengulangi error yang sama lintas sesi, proyek **Pengadaan** menerapkan **Sistem Memori Rekayasa 4 File** di folder `docs/`:
+
+| File                       | Peran & Sifat                                                                                                                                               | Kapan Wajib Dibaca / Diperbarui                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`docs/CODEBASE_MAP.md`** | Peta inventaris aktif modul, model, enum, service, route, dan komponen UI reusable (_update in-place_, ringkas `< 200` baris)                               | **Pre-Flight:** wajib dibaca sebelum membuat file/helper/komponen baru. **Post-Flight:** wajib di-update jika menambah/menghapus struktur kode                   |
+| **`docs/CHANGELOG.md`**    | Riwayat kronologis ringkas setiap perubahan fitur, modul, refactor, DB, performa, dan perbaikan                                                             | **Post-Flight:** wajib ditambah 1–3 bullet ringkas di bagian atas setiap ada perubahan kode (arsipkan ke `docs/archive/CHANGELOG-YYYY.md` bila > 400 baris)      |
+| **`docs/ERROR_LOG.md`**    | Buku besar insiden error/kerusakan dengan kartu terstruktur (`ERR-XXX`: pesan error persis, akar masalah, pola terlarang, solusi baku, dan regression test) | **Pre-Flight:** cek tag modul terkait sebelum memperbaiki bug. **Post-Flight:** wajib tambah kartu `ERR-XXX` untuk setiap error/kerusakan baru yang diselesaikan |
+| **`docs/DECISIONS.md`**    | Catatan Keputusan Arsitektur / ADR ringkas (`ADR-XXX`) yang merekam _mengapa_ keputusan teknis besar diambil dan alternatif yang ditolak                    | **Pre-Flight:** dibaca sebelum mengusulkan perubahan arsitektur. **Post-Flight:** tambah `ADR-XXX` baru saat mengambil keputusan arsitektur besar                |
+
+- **Penegakan Otomatis (Non-Blocking):** `.githooks/pre-commit` (`scripts/check-docs-sync.php` + `App\Support\DocsSyncAdvisor`) memeriksa perubahan yang di-stage dan menampilkan peringatan ramah bila file kode (`app/`, `database/`, `routes/`, `resources/js/`) berubah tanpa pembaruan `docs/CHANGELOG.md` atau penambahan komponen baru tanpa pembaruan `docs/CODEBASE_MAP.md`, tanpa memblokir commit darurat (`exit 0`).
 
 ---
 

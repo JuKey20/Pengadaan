@@ -1,0 +1,25 @@
+# Catatan Perubahan Proyek (`CHANGELOG.md`)
+
+> **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
+
+## [2026-12-15] Docs/Chore (PRD & Rules): PRD v2.3 & Sistem Memori Rekayasa Proyek
+
+- Memutakhirkan `docs/PRD.md` ke **v2.3** (Bagian 7.8: Standar Pencatatan Perubahan, Log Error, Peta Codebase & ADR) dan menyinkronkan protokol _Pre-Flight / Post-Flight_ ke `AGENTS.md`, `.agents/rules/engineering-standards.md`, `.cursorrules`, `.cursor/rules/`, serta `.grok/rules/`.
+- Membuat 4 file memori rekayasa terisi data awal nyata: `docs/CODEBASE_MAP.md`, `docs/CHANGELOG.md`, `docs/ERROR_LOG.md`, dan `docs/DECISIONS.md`.
+- Menambahkan pengingat non-blocking `.githooks/pre-commit` + `scripts/check-docs-sync.php` + `App\Support\DocsSyncAdvisor` beserta unit test `tests/Unit/DocsSyncAdvisorTest.php`.
+
+## [2026-12-15] Feat/Perf (Pengaturan & UI): PRD v2.2, DESIGN.md, Pipeline Media Aman & Lazy Layout
+
+- Membuat `DESIGN.md` mandiri (_Swiss Editorial Ledger + Trust Ledger 60/30/10_), menaikkan `docs/PRD.md` ke **v2.2** (Tata Kelola Seluruh Skill AI, Standar Upload Media Aman, Lazy Loading 4-Lapis & Quality Gate 95–99+), serta menyinkronkan `AGENTS.md` dan seluruh rules IDE.
+- Membangun pondasi backend optimasi gambar zero-dependency **PHP 8.4 GD Native**: `App\Enums\MediaPreset`, `App\Support\Media\ProcessedMedia`, `App\Support\Media\ImageOptimizationService`, `App\Http\Requests\UploadOrgLogoRequest`, `App\Http\Controllers\MediaController`, dan endpoint `POST/DELETE /org-settings/logo` di `OrgSettingsController` + `routes/web.php`.
+- Membangun pondasi frontend performa & media: `resources/js/lib/image-compressor.ts`, `resources/js/components/pengadaan/optimized-image.tsx`, refactor lazy layouts di `resources/js/app.tsx` (entry `app.js` turun 41.4% dari `190.63 kB` menjadi `111.74 kB`), guardrail `no-restricted-imports` di `vite.config.ts`, panel upload logo di `resources/js/pages/org-settings/edit.tsx`, serta Pest tests (`ImageOptimizationServiceTest`, `OrgLogoUploadTest`).
+
+## [2026-12-13] Chore (Rules): Aturan Format Commit Otomatis untuk Cursor & Grok Build
+
+- Menambahkan `.cursorrules` (root repo) agar tombol _Generate Commit Message_ mematuhi regex `CommitMessageValidator`.
+- Menambahkan `.cursor/rules/commit-convention.mdc`, `.cursor/commands/commit.md` (`/commit`), dan `.grok/rules/commit-convention.md`.
+
+## [Baseline Tahap 1] Feat/DB (Core): Fondasi Multi-Tenant, Skema ≤ 12 Karakter & Master Data
+
+- Menstandarisasi 23 tabel & kolom buatan proyek ≤ 12 karakter (dijaga `SchemaNamingConventionTest`) tanpa mengubah 5 tabel bawaan Laravel 13/Fortify.
+- Mengaktifkan `Model::shouldBeStrict()` anti-N+1, tema warna Trust Ledger (60/30/10), komponen reusable di `resources/js/components/pengadaan/`, Master Data (`Department`, `Budget` + `BudgetGuardService`, `Vendor`, `CatalogItem`, `ApprovalRule`), `TeamController` + `OrgInvite`, `OrgSettingsController`, `AuditLogger`, dan Git hook `.githooks/commit-msg`.

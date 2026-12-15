@@ -1,0 +1,40 @@
+# Catatan Keputusan Arsitektur (`DECISIONS.md`)
+
+> **Tujuan (ADR Ringkas):** Merekam **mengapa** keputusan teknis besar diambil serta alternatif yang ditolak, agar engineer dan AI agent tidak memperdebatkan ulang atau membatalkan keputusan yang sudah terkunci. Jangan hapus ADR lama; jika keputusan berubah, buat ADR baru yang menandai ADR lama sebagai `Superseded`.
+
+---
+
+## ADR-005: Sistem Memori Rekayasa 4 File & Pengingat Non-Blocking Pre-Commit
+
+- **Tanggal:** 2026-12-15 | **Status:** Accepted
+- **Konteks:** AI coding agent kehilangan memori antar sesi sehingga rawan membuat helper/komponen duplikat dan mengulangi error yang pernah terjadi. Namun menaruh seluruh log kronologis dan inventaris di satu file raksasa justru memicu _context flooding_.
+- **Keputusan:** Memisahkan memori rekayasa ke 4 file terarah di `docs/` (`CODEBASE_MAP.md` in-place `< 200` baris, `CHANGELOG.md` kronologis, `ERROR_LOG.md` kartu insiden terstruktur, `DECISIONS.md` ADR ringkas) + aturan Pre-Flight/Post-Flight di `AGENTS.md` + peringatan non-blocking di `.githooks/pre-commit`.
+- **Alternatif Ditolak:** Hard block `pre-commit` (menghambat hotfix/commit cepat) dan 1 file catatan gabungan tanpa struktur (cepat membengkak dan sulit dipindai AI).
+
+## ADR-004: Lazy Loading 4-Lapis di Frontend vs Anti-Lazy-Loading Eloquent di Backend
+
+- **Tanggal:** 2026-12-15 | **Status:** Accepted
+- **Konteks:** Halaman publik perlu bundle awal kecil (`< 150 KB` gzipped) dan Core Web Vitals ketat, sementara backend rawan N+1 query pada tabel transaksi multi-relasi.
+- **Keputusan:** Terapkan Lazy Loading 4-Lapis di Frontend (Inertia page splitting + lazy layouts di `resources/js/app.tsx`, `React.lazy`, `Inertia::defer()`, dan `OptimizedImage` dengan pengecualian wajib LCP `priority` tanpa `loading="lazy"`), sambil tetap mempertahankan `Model::shouldBeStrict()` (`preventLazyLoading`) pada Eloquent di Backend.
+- **Alternatif Ditolak:** Eager import seluruh layout di `app.tsx` (membebani halaman publik +78.9 kB) atau memakai `loading="lazy"` pada seluruh gambar termasuk hero LCP (merusak skor LCP).
+
+## ADR-003: Optimasi Upload Gambar Berbasis PHP 8.4 GD Native + Pre-Kompresi Browser + Private Disk
+
+- **Tanggal:** 2026-12-15 | **Status:** Accepted
+- **Konteks:** Aplikasi menerima logo PO dan dokumen audit sensitif (Surat Jalan GRN, Invoice Foto, Bukti Transfer) hingga 25 MB total/transaksi dari kamera HP. Mengizinkan decode foto mentah raksasa langsung di PHP berisiko OOM/Pixel Flood, sedangkan menyimpannya di disk publik berisiko kebocoran data lintas tenant.
+- **Keputusan:** Kombinasikan pre-kompresi Canvas → WebP di browser (`image-compressor.ts`) dengan `ImageOptimizationService` berbasis **PHP 8.4 GD Native** (0 dependency eksternal), batas server 5 MB/gambar & maks. `6000×6000` px, tolak SVG, auto-orientasi EXIF lalu re-encode WebP (strip EXIF/GPS), preset ukuran per fungsi (`Logo` WebP+PNG, `Document` Display 1600px + Thumb 400px, `Thumbnail` 512px), dan simpan di private disk `local` di balik `TenantContext`.
+- **Alternatif Ditolak:** Memasang paket pihak ketiga berat (`intervention/image-laravel`) saat GD Native PHP 8.4 sudah menyediakan WebP/PNG/EXIF lengkap, atau menaruh file bisnis di `public/storage`.
+
+## ADR-002: Identitas Visual Mandiri `DESIGN.md` & `antislop` Mode `during`
+
+- **Tanggal:** 2026-12-15 | **Status:** Accepted
+- **Konteks:** PRD v2.1 sebelumnya menyebut referensi produk kompetitor (_Ramp, Stripe Dashboard, Linear_) yang bertabrakan dengan aturan `antislop` R-30 (_Do Not Clone Popular Products_) dan belum memisahkan file `DESIGN.md`.
+- **Keputusan:** Memisahkan arah desain resmi **Swiss Editorial Ledger + Trust Ledger (60/30/10)** ke `DESIGN.md` secara independen tanpa referensi kloning produk lain, mengunci `antislop` Mode `during`, dan mewajibkan `modern-web-guidance` (Baseline Widely Available + progressive enhancement) untuk seluruh pekerjaan HTML/CSS/Client JS.
+- **Alternatif Ditolak:** Mode `after` (lebih mahal memperbaiki slop setelah UI selesai) dan membiarkan arah visual bercampur di PRD tanpa `DESIGN.md`.
+
+## ADR-001: Batas Nama Tabel & Kolom Buatan Proyek ≤ 12 Karakter
+
+- **Tanggal:** 2026-12-13 | **Status:** Accepted
+- **Konteks:** Diperlukan skema database yang ringkas, konsisten, bebas konflik migration, dan tidak merusak autentikasi bawaan Laravel 13 & Fortify.
+- **Keputusan:** Seluruh 23 tabel dan kolom buatan proyek wajib ≤ 12 karakter (dijaga otomatis oleh `SchemaNamingConventionTest`), sementara 5 tabel bawaan (`users`, `cache`, `jobs`, `passkeys`, `two_factor`) dipertahankan utuh.
+- **Alternatif Ditolak:** Nama tabel/kolom panjang tidak seragam tanpa test otomatis.
