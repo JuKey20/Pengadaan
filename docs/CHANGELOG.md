@@ -2,6 +2,12 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Feat (GRN & Match): Selesaikan Tahap 4 (GRN, Konfirmasi Jasa, 3-Way/2-Way Match & Pembayaran)
+
+- Membangun mesin pencocokan & pembayaran otomatis: `InvoiceMatchService` (3-Way untuk Barang, 2-Way untuk Jasa, toleransi `orgs.tol_pct`), `GoodsReceiptService` (GRN parsial/penuh anti over-delivery, konfirmasi jasa, auto-close PO + invalidasi vendor magic link), `InvoiceManagementService` (invoice manual Finance, override selisih ber-audit log, kontrol `Scheduled`/`Paid` terkunci hingga `Matched`/`OverrideApproved`), serta helper `ImageOptimizationService::storeDocumentOrPdf()`.
+- Menambahkan controller, FormRequest, dan endpoint media privat: `GoodsReceiptController`, `VendorInvoiceController`, `StoreGoodsReceiptRequest`, `ConfirmServiceCompletionRequest`, `StoreManualInvoiceRequest`, `OverrideInvoiceRequest`, `UpdateInvoicePaymentRequest`, serta `MediaController::grnFile` & `paymentProof`.
+- Membangun UI bilingual (`goods-receipts/index`, `invoices/index`, `invoices/show`, pembaruan `purchase-orders/show` & `AppSidebar`) beserta 2 suite Pest baru (`GoodsReceiptAndMatchingTest`, `InvoiceOverrideAndPaymentTest`) dan pembaruan `VendorPortalTest`.
+
 ## [2026-12-15] Feat (PO & Vendor): Selesaikan Tahap 3 (Konversi PO, PDF Berlogo QR & Portal Vendor Tanpa Login)
 
 - Memasang `barryvdh/laravel-dompdf` dan memanfaatkan `bacon/bacon-qr-code` (sudah tersedia) untuk `PurchaseOrderPdfService` + template bilingual `resources/views/pdf/purchase-order.blade.php` dengan logo PNG base64 dari private disk dan QR verifikasi.

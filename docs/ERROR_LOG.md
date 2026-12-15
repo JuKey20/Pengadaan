@@ -17,6 +17,15 @@
 
 ---
 
+## ERR-005 — [Tenant/Routing] `SubstituteBindings` Berjalan Sebelum Middleware `tenant`
+
+- **Tanggal:** 2026-12-16
+- **Gejala / Pesan Error:** Route model binding (`{purchaseOrder}`, `{vendorInvoice}`, dll.) mengembalikan `404` saat user berganti tenant antar-request pada proses yang sama (Feature test multi-tenant / Octane) atau mengikat model sebelum `TenantContext` diperbarui.
+- **Akar Masalah:** `SubstituteBindings` di grup middleware `web` berjalan lebih dulu daripada alias middleware route `'tenant'` (`EnsureOrganizationSelected`), sehingga global scope `BelongsToOrganization` membaca `TenantContext` lama saat route model binding.
+- **Pola Terlarang (Banned Pattern):** Mendaftarkan middleware `tenant` hanya lewat `$middleware->alias(...)` tanpa menaikkan prioritasnya di atas `SubstituteBindings`.
+- **Solusi / Pola Baku (Preferred Pattern):** Daftarkan `$middleware->prependToPriorityList(SubstituteBindings::class, EnsureOrganizationSelected::class)` di `bootstrap/app.php` agar `TenantContext` selalu terset sebelum route model binding.
+- **Guardrail / Test:** `tests/Feature/Procurement/GoodsReceiptAndMatchingTest.php` (switch `actingAs` lintas tenant lalu POST ke route bermodel binding `{purchaseOrder}`).
+
 ## ERR-004 — [Tooling/Windows-Sandbox] `pint --parallel` gagal `sys_get_temp_dir is not writable`
 
 - **Tanggal:** 2026-12-15

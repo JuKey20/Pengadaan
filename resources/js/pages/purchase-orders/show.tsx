@@ -6,9 +6,10 @@ import {
     Download,
     ExternalLink,
     FileText,
+    PackageCheck,
     Send,
 } from 'lucide-react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FormDialog } from '@/components/pengadaan/form-dialog';
@@ -18,6 +19,11 @@ import { StatusBadge } from '@/components/pengadaan/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslation } from '@/hooks/use-translation';
+import {
+    compressImageBeforeUpload,
+    formatByteSize,
+    validateUploadBatch,
+} from '@/lib/image-compressor';
 
 type PoShowProps = {
     purchaseOrder: {
@@ -37,6 +43,9 @@ type PoShowProps = {
         v_conf_at: string | null;
         v_eta_dt: string | null;
         v_note: string | null;
+        svc_ok_at: string | null;
+        svc_ok_by: string | null;
+        svc_note: string | null;
         created_at: string | null;
         department: { code: string; name: string } | null;
         vendor: {
@@ -58,6 +67,22 @@ type PoShowProps = {
             unit_price: number;
             line_total: number;
         }>;
+        goods_receipts: Array<{
+            ulid: string;
+            grn_no: string;
+            rcv_at: string;
+            receiver: string;
+            sj_no: string | null;
+            notes: string | null;
+            file_url: string | null;
+            items: Array<{
+                id: number;
+                item_name: string;
+                unit: string;
+                qty_rcv: number;
+                cond_note: string | null;
+            }>;
+        }>;
         invoices: Array<{
             ulid: string;
             inv_no: string;
@@ -76,7 +101,15 @@ type PoShowProps = {
     abilities: {
         can_send: boolean;
         can_cancel: boolean;
+        can_record_grn: boolean;
+        can_confirm_service: boolean;
     };
+};
+
+type GrnLineInput = {
+    po_item_id: number;
+    qty_rcv: string;
+    cond_note: string;
 };
 
 export default function PurchaseOrderShow({
@@ -88,12 +121,43 @@ export default function PurchaseOrderShow({
 }: PoShowProps) {
     const { t, formatCurrency } = useTranslation();
     const [sendOpen, setSendOpen] = useState(false);
+    const [grnOpen, setGrnOpen] = useState(false);
+    const [svcOpen, setSvcOpen] = useState(false);
     const [cancelling, setCancelling] = useState(false);
+    const [compressingFile, setCompressingFile] = useState(false);
+    const [fileInfo, setFileInfo] = useState<string | null>(null);
+    const [fileError, setFileError] = useState<string | null>(null);
+
+    const today = new Date().toISOString().slice(0, 10);
 
     const sendForm = useForm({
         pay_days: String(purchaseOrder.pay_days),
         ship_addr: purchaseOrder.ship_addr,
         notes: purchaseOrder.notes,
+    });
+
+    const grnForm = useForm<{
+        sj_no: string;
+        rcv_at: string;
+        notes: string;
+        attachment: File | null;
+        items: GrnLineInput[];
+    }>({
+        sj_no: '',
+        rcv_at: today,
+        notes: '',
+        attachment: null,
+        items: purchaseOrder.items.map((item) => ({
+            po_item_id: item.id,
+            qty_rcv: String(
+                Math.max(0, Number((item.qty_ord - item.qty_rcv).toFixed(4))),
+            ),
+            cond_note: '',
+        })),
+    });
+
+    const serviceForm = useForm({
+        note: '',
     });
 
     const handleSendSubmit = (e: FormEvent): void => {
@@ -102,6 +166,74 @@ export default function PurchaseOrderShow({
             preserveScroll: true,
             onSuccess: () => setSendOpen(false),
         });
+    };
+
+    const handleGrnFileChange = async (
+        e: ChangeEvent<HTMLInputElement>,
+    ): Promise<void> => {
+        const file = e.target.files?.[0];
+        setFileError(null);
+        setFileInfo(null);
+
+        if (!file) {
+            grnForm.setData('attachment', null);
+            return;
+        }
+
+        const validationError = validateUploadBatch([file], { allowPdf: true });
+        if (validationError !== null) {
+            setFileError(t('grn.attachment_invalid'));
+            grnForm.setData('attachment', null);
+            e.target.value = '';
+            return;
+        }
+
+        if (file.type === 'application/pdf') {
+            grnForm.setData('attachment', file);
+            setFileInfo(`${file.name} (${formatByteSize(file.size)})`);
+            return;
+        }
+
+        setCompressingFile(true);
+        try {
+            const compressed = await compressImageBeforeUpload(file, 'doc');
+            grnForm.setData('attachment', compressed.file);
+            setFileInfo(
+                `${compressed.file.name} (${formatByteSize(compressed.originalBytes)} -> ${formatByteSize(compressed.compressedBytes)})`,
+            );
+        } catch {
+            setFileError(t('grn.attachment_invalid'));
+            grnForm.setData('attachment', null);
+        } finally {
+            setCompressingFile(false);
+        }
+    };
+
+    const handleGrnSubmit = (e: FormEvent): void => {
+        e.preventDefault();
+        grnForm.post(`/purchase-orders/${purchaseOrder.ulid}/grns`, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                setGrnOpen(false);
+                setFileInfo(null);
+                setFileError(null);
+            },
+        });
+    };
+
+    const handleServiceSubmit = (e: FormEvent): void => {
+        e.preventDefault();
+        serviceForm.post(
+            `/purchase-orders/${purchaseOrder.ulid}/confirm-service`,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setSvcOpen(false);
+                    serviceForm.reset();
+                },
+            },
+        );
     };
 
     const handleCopyDevLink = async (): Promise<void> => {
@@ -163,6 +295,318 @@ export default function PurchaseOrderShow({
                                     {t('po.download_pdf')}
                                 </a>
                             </Button>
+
+                            {abilities.can_record_grn && (
+                                <FormDialog
+                                    open={grnOpen}
+                                    onOpenChange={setGrnOpen}
+                                    title={t('grn.record_title')}
+                                    description={t('grn.record_desc')}
+                                    action={`/purchase-orders/${purchaseOrder.ulid}/grns`}
+                                    onSubmit={handleGrnSubmit}
+                                    processing={
+                                        grnForm.processing || compressingFile
+                                    }
+                                    submitLabel={t('grn.record_action')}
+                                    contentClassName="sm:max-w-2xl"
+                                    trigger={
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            className="min-h-11 cursor-pointer gap-1.5"
+                                        >
+                                            <PackageCheck
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            {t('grn.record_action')}
+                                        </Button>
+                                    }
+                                >
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <FormField
+                                            id="po-grn-sj"
+                                            name="sj_no"
+                                            label={t('grn.sj_no_label')}
+                                            placeholder={t(
+                                                'grn.sj_no_placeholder',
+                                            )}
+                                            value={grnForm.data.sj_no}
+                                            onChange={(e) =>
+                                                grnForm.setData(
+                                                    'sj_no',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            error={grnForm.errors.sj_no}
+                                        />
+                                        <FormField
+                                            id="po-grn-date"
+                                            name="rcv_at"
+                                            type="date"
+                                            label={t('grn.rcv_date_label')}
+                                            value={grnForm.data.rcv_at}
+                                            onChange={(e) =>
+                                                grnForm.setData(
+                                                    'rcv_at',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            error={grnForm.errors.rcv_at}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2 rounded-md border border-border p-3">
+                                        {purchaseOrder.items.map(
+                                            (item, index) => {
+                                                const remaining = Math.max(
+                                                    0,
+                                                    Number(
+                                                        (
+                                                            item.qty_ord -
+                                                            item.qty_rcv
+                                                        ).toFixed(4),
+                                                    ),
+                                                );
+                                                const line =
+                                                    grnForm.data.items[index];
+
+                                                return (
+                                                    <div
+                                                        key={item.id}
+                                                        className="grid grid-cols-1 items-center gap-2 border-b border-border pb-2 last:border-b-0 last:pb-0 sm:grid-cols-12"
+                                                    >
+                                                        <div className="sm:col-span-5">
+                                                            <p className="text-sm font-medium">
+                                                                {item.item_name}
+                                                            </p>
+                                                            <p className="text-xs text-muted-foreground tabular-nums">
+                                                                {t(
+                                                                    'grn.qty_ordered',
+                                                                )}
+                                                                : {item.qty_ord}{' '}
+                                                                {item.unit} ·{' '}
+                                                                {t(
+                                                                    'grn.qty_remaining',
+                                                                )}
+                                                                : {remaining}
+                                                            </p>
+                                                        </div>
+                                                        <div className="sm:col-span-3">
+                                                            <label
+                                                                htmlFor={`po-grn-qty-${item.id}`}
+                                                                className="sr-only"
+                                                            >
+                                                                {t(
+                                                                    'grn.qty_receive_now',
+                                                                )}
+                                                            </label>
+                                                            <input
+                                                                id={`po-grn-qty-${item.id}`}
+                                                                type="text"
+                                                                inputMode="decimal"
+                                                                value={
+                                                                    line?.qty_rcv ??
+                                                                    '0'
+                                                                }
+                                                                disabled={
+                                                                    remaining <=
+                                                                    0
+                                                                }
+                                                                onChange={(
+                                                                    e,
+                                                                ) => {
+                                                                    const next =
+                                                                        [
+                                                                            ...grnForm
+                                                                                .data
+                                                                                .items,
+                                                                        ];
+                                                                    next[
+                                                                        index
+                                                                    ] = {
+                                                                        po_item_id:
+                                                                            item.id,
+                                                                        qty_rcv:
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                        cond_note:
+                                                                            next[
+                                                                                index
+                                                                            ]
+                                                                                ?.cond_note ??
+                                                                            '',
+                                                                    };
+                                                                    grnForm.setData(
+                                                                        'items',
+                                                                        next,
+                                                                    );
+                                                                }}
+                                                                className="h-10 w-full rounded-md border border-input bg-background px-3 text-right text-sm tabular-nums"
+                                                            />
+                                                        </div>
+                                                        <div className="sm:col-span-4">
+                                                            <input
+                                                                type="text"
+                                                                placeholder={t(
+                                                                    'grn.condition_note',
+                                                                )}
+                                                                value={
+                                                                    line?.cond_note ??
+                                                                    ''
+                                                                }
+                                                                onChange={(
+                                                                    e,
+                                                                ) => {
+                                                                    const next =
+                                                                        [
+                                                                            ...grnForm
+                                                                                .data
+                                                                                .items,
+                                                                        ];
+                                                                    next[
+                                                                        index
+                                                                    ] = {
+                                                                        po_item_id:
+                                                                            item.id,
+                                                                        qty_rcv:
+                                                                            next[
+                                                                                index
+                                                                            ]
+                                                                                ?.qty_rcv ??
+                                                                            '0',
+                                                                        cond_note:
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                    };
+                                                                    grnForm.setData(
+                                                                        'items',
+                                                                        next,
+                                                                    );
+                                                                }}
+                                                                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            },
+                                        )}
+                                    </div>
+
+                                    <FormField
+                                        id="po-grn-file"
+                                        label={t('grn.attachment_label')}
+                                        error={
+                                            fileError ??
+                                            grnForm.errors.attachment
+                                        }
+                                    >
+                                        <input
+                                            id="po-grn-file"
+                                            type="file"
+                                            accept=".pdf,image/jpeg,image/png,image/webp"
+                                            onChange={handleGrnFileChange}
+                                            className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-2 file:text-xs file:font-medium"
+                                        />
+                                        {compressingFile && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {t(
+                                                    'grn.attachment_compressing',
+                                                )}
+                                            </p>
+                                        )}
+                                        {fileInfo && (
+                                            <p className="text-xs text-muted-foreground tabular-nums">
+                                                {fileInfo}
+                                            </p>
+                                        )}
+                                    </FormField>
+
+                                    <FormField
+                                        id="po-grn-notes"
+                                        label={t('grn.notes_label')}
+                                        error={grnForm.errors.notes}
+                                    >
+                                        <textarea
+                                            id="po-grn-notes"
+                                            rows={2}
+                                            aria-invalid={
+                                                grnForm.errors.notes
+                                                    ? 'true'
+                                                    : 'false'
+                                            }
+                                            value={grnForm.data.notes}
+                                            onChange={(e) =>
+                                                grnForm.setData(
+                                                    'notes',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder={t(
+                                                'grn.notes_placeholder',
+                                            )}
+                                            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm"
+                                        />
+                                    </FormField>
+                                </FormDialog>
+                            )}
+
+                            {abilities.can_confirm_service && (
+                                <FormDialog
+                                    open={svcOpen}
+                                    onOpenChange={setSvcOpen}
+                                    title={t('grn.confirm_service_title')}
+                                    description={t('grn.confirm_service_desc')}
+                                    action={`/purchase-orders/${purchaseOrder.ulid}/confirm-service`}
+                                    onSubmit={handleServiceSubmit}
+                                    processing={serviceForm.processing}
+                                    submitLabel={t(
+                                        'grn.confirm_service_action',
+                                    )}
+                                    trigger={
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            className="min-h-11 cursor-pointer gap-1.5"
+                                        >
+                                            <CheckCircle2
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            {t('grn.confirm_service_action')}
+                                        </Button>
+                                    }
+                                >
+                                    <FormField
+                                        id="po-svc-note"
+                                        label={t('grn.service_note_label')}
+                                        error={serviceForm.errors.note}
+                                    >
+                                        <textarea
+                                            id="po-svc-note"
+                                            rows={3}
+                                            aria-invalid={
+                                                serviceForm.errors.note
+                                                    ? 'true'
+                                                    : 'false'
+                                            }
+                                            value={serviceForm.data.note}
+                                            onChange={(e) =>
+                                                serviceForm.setData(
+                                                    'note',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder={t(
+                                                'grn.service_note_placeholder',
+                                            )}
+                                            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm"
+                                        />
+                                    </FormField>
+                                </FormDialog>
+                            )}
 
                             {abilities.can_send && (
                                 <FormDialog
@@ -368,6 +812,14 @@ export default function PurchaseOrderShow({
                                                 <th className="px-3 py-2.5 text-right font-medium">
                                                     {t('pr.qty')}
                                                 </th>
+                                                {purchaseOrder.buy_type ===
+                                                    'goods' && (
+                                                    <th className="px-3 py-2.5 text-right font-medium">
+                                                        {t(
+                                                            'grn.qty_already_received',
+                                                        )}
+                                                    </th>
+                                                )}
                                                 <th className="px-3 py-2.5 text-right font-medium">
                                                     {t('pr.unit_price')}
                                                 </th>
@@ -386,6 +838,14 @@ export default function PurchaseOrderShow({
                                                         {item.qty_ord}{' '}
                                                         {item.unit}
                                                     </td>
+                                                    {purchaseOrder.buy_type ===
+                                                        'goods' && (
+                                                        <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
+                                                            {item.qty_rcv} /{' '}
+                                                            {item.qty_ord}{' '}
+                                                            {item.unit}
+                                                        </td>
+                                                    )}
                                                     <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                                                         {formatCurrency(
                                                             item.unit_price,
@@ -441,6 +901,144 @@ export default function PurchaseOrderShow({
                             </CardContent>
                         </Card>
 
+                        {purchaseOrder.buy_type === 'goods' ? (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        {t('grn.po_grn_section')} (
+                                        {purchaseOrder.goods_receipts.length})
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    {purchaseOrder.goods_receipts.length ===
+                                    0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                            {t('grn.history_empty')}
+                                        </p>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {purchaseOrder.goods_receipts.map(
+                                                (grn) => (
+                                                    <div
+                                                        key={grn.ulid}
+                                                        className="space-y-2 rounded-md border border-border p-3"
+                                                    >
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <div>
+                                                                <p className="font-mono text-sm font-medium">
+                                                                    {grn.grn_no}
+                                                                </p>
+                                                                <p className="text-xs text-muted-foreground tabular-nums">
+                                                                    {grn.rcv_at}{' '}
+                                                                    ·{' '}
+                                                                    {
+                                                                        grn.receiver
+                                                                    }
+                                                                    {grn.sj_no
+                                                                        ? ` · SJ: ${grn.sj_no}`
+                                                                        : ''}
+                                                                </p>
+                                                            </div>
+                                                            {grn.file_url && (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    asChild
+                                                                    className="min-h-10 cursor-pointer gap-1.5"
+                                                                >
+                                                                    <a
+                                                                        href={
+                                                                            grn.file_url
+                                                                        }
+                                                                        target="_blank"
+                                                                        rel="noreferrer"
+                                                                    >
+                                                                        <FileText
+                                                                            className="size-4"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                        {t(
+                                                                            'grn.view_surat_jalan',
+                                                                        )}
+                                                                    </a>
+                                                                </Button>
+                                                            )}
+                                                        </div>
+                                                        <ul className="space-y-1 text-xs text-muted-foreground">
+                                                            {grn.items.map(
+                                                                (item) => (
+                                                                    <li
+                                                                        key={
+                                                                            item.id
+                                                                        }
+                                                                        className="tabular-nums"
+                                                                    >
+                                                                        {
+                                                                            item.item_name
+                                                                        }
+                                                                        :{' '}
+                                                                        <strong>
+                                                                            {
+                                                                                item.qty_rcv
+                                                                            }{' '}
+                                                                            {
+                                                                                item.unit
+                                                                            }
+                                                                        </strong>
+                                                                        {item.cond_note
+                                                                            ? ` (${item.cond_note})`
+                                                                            : ''}
+                                                                    </li>
+                                                                ),
+                                                            )}
+                                                        </ul>
+                                                    </div>
+                                                ),
+                                            )}
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        ) : (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base">
+                                        {t('grn.po_service_section')}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-2 text-sm">
+                                    {purchaseOrder.svc_ok_at ? (
+                                        <>
+                                            <div className="flex items-center gap-2 font-medium text-primary">
+                                                <CheckCircle2
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                {t(
+                                                    'grn.service_confirmed_badge',
+                                                )}
+                                            </div>
+                                            {purchaseOrder.svc_ok_by && (
+                                                <p className="text-xs text-muted-foreground">
+                                                    {t('grn.received_by')}:{' '}
+                                                    {purchaseOrder.svc_ok_by}
+                                                </p>
+                                            )}
+                                            {purchaseOrder.svc_note && (
+                                                <p className="rounded-md border border-border bg-muted/30 p-2.5 text-xs text-muted-foreground">
+                                                    {purchaseOrder.svc_note}
+                                                </p>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <p className="text-sm text-muted-foreground">
+                                            {t('grn.po_service_pending')}
+                                        </p>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        )}
+
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
@@ -461,9 +1059,12 @@ export default function PurchaseOrderShow({
                                                 className="flex flex-col justify-between gap-3 rounded-md border border-border p-3 sm:flex-row sm:items-center"
                                             >
                                                 <div>
-                                                    <p className="font-mono text-sm font-medium">
+                                                    <Link
+                                                        href={`/invoices/${inv.ulid}`}
+                                                        className="font-mono text-sm font-medium text-primary hover:underline"
+                                                    >
                                                         {inv.inv_no}
-                                                    </p>
+                                                    </Link>
                                                     <p className="text-xs text-muted-foreground tabular-nums">
                                                         {inv.inv_dt}
                                                         {inv.due_dt
@@ -481,30 +1082,23 @@ export default function PurchaseOrderShow({
                                                     <StatusBadge
                                                         value={inv.match_stat}
                                                     />
-                                                    {inv.file_url && (
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            asChild
-                                                            className="min-h-10 cursor-pointer gap-1.5"
+                                                    <StatusBadge
+                                                        value={inv.pay_stat}
+                                                    />
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        asChild
+                                                        className="min-h-10 cursor-pointer"
+                                                    >
+                                                        <Link
+                                                            href={`/invoices/${inv.ulid}`}
                                                         >
-                                                            <a
-                                                                href={
-                                                                    inv.file_url
-                                                                }
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                            >
-                                                                <FileText
-                                                                    className="size-4"
-                                                                    aria-hidden="true"
-                                                                />
-                                                                {t(
-                                                                    'po.view_attachment',
-                                                                )}
-                                                            </a>
-                                                        </Button>
-                                                    )}
+                                                            {t(
+                                                                'invoices.view_detail',
+                                                            )}
+                                                        </Link>
+                                                    </Button>
                                                 </div>
                                             </div>
                                         ))}

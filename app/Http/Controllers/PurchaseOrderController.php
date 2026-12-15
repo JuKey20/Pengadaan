@@ -7,6 +7,7 @@ use App\Domain\Procurement\Services\PurchaseOrderService;
 use App\Domain\Procurement\Services\VendorNotificationService;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\PurchaseRequestStatus;
+use App\Enums\PurchaseType;
 use App\Http\Requests\IssuePurchaseOrderRequest;
 use App\Http\Requests\SendPurchaseOrderRequest;
 use App\Models\Organization;
@@ -203,13 +204,23 @@ class PurchaseOrderController extends Controller
             'vendor',
             'department:id,code,name',
             'issuedBy:id,name',
+            'serviceAcceptedBy:id,name',
             'purchaseRequest:id,ulid,pr_no,title',
             'items',
+            'goodsReceipts' => static fn ($q) => $q
+                ->with(['receivedBy:id,name', 'items.purchaseOrderItem:id,item_name,unit'])
+                ->latest('rcv_at'),
             'vendorInvoices' => static fn ($q) => $q->latest(),
         ]);
 
         $canManageFinance = $role->canManageFinance();
         $isActiveOrder = ! in_array($purchaseOrder->status, [PurchaseOrderStatus::Cancelled, PurchaseOrderStatus::Closed], true);
+        $isReceivableStatus = in_array($purchaseOrder->status, [
+            PurchaseOrderStatus::Issued,
+            PurchaseOrderStatus::Sent,
+            PurchaseOrderStatus::VendorConfirmed,
+            PurchaseOrderStatus::PartiallyReceived,
+        ], true);
 
         $devVendorUrl = null;
         if (app()->environment(['local', 'testing']) && $canManageFinance && $isActiveOrder) {
@@ -234,6 +245,9 @@ class PurchaseOrderController extends Controller
                 'v_conf_at' => $purchaseOrder->v_conf_at?->toIso8601String(),
                 'v_eta_dt' => $purchaseOrder->v_eta_dt?->toDateString(),
                 'v_note' => $purchaseOrder->v_note,
+                'svc_ok_at' => $purchaseOrder->svc_ok_at?->toIso8601String(),
+                'svc_ok_by' => $purchaseOrder->serviceAcceptedBy?->name,
+                'svc_note' => $purchaseOrder->svc_note,
                 'created_at' => $purchaseOrder->created_at?->toIso8601String(),
                 'department' => $purchaseOrder->department !== null ? [
                     'code' => $purchaseOrder->department->code,
@@ -264,6 +278,28 @@ class PurchaseOrderController extends Controller
                         'line_total' => (float) $item->line_total,
                     ])->all()
                 ),
+                'goods_receipts' => array_values(
+                    $purchaseOrder->goodsReceipts->map(static fn ($grn): array => [
+                        'ulid' => $grn->ulid,
+                        'grn_no' => $grn->grn_no,
+                        'rcv_at' => $grn->rcv_at->toDateString(),
+                        'receiver' => $grn->receivedBy !== null ? $grn->receivedBy->name : '-',
+                        'sj_no' => $grn->sj_no,
+                        'notes' => $grn->notes,
+                        'file_url' => $grn->file_path !== null
+                            ? route('media.grn-file', ['grnUlid' => $grn->ulid])
+                            : null,
+                        'items' => array_values(
+                            $grn->items->map(static fn ($grnItem): array => [
+                                'id' => $grnItem->id,
+                                'item_name' => $grnItem->purchaseOrderItem !== null ? $grnItem->purchaseOrderItem->item_name : '-',
+                                'unit' => $grnItem->purchaseOrderItem !== null ? $grnItem->purchaseOrderItem->unit : 'pcs',
+                                'qty_rcv' => (float) $grnItem->qty_rcv,
+                                'cond_note' => $grnItem->cond_note,
+                            ])->all()
+                        ),
+                    ])->all()
+                ),
                 'invoices' => array_values(
                     $purchaseOrder->vendorInvoices->map(static fn ($inv): array => [
                         'ulid' => $inv->ulid,
@@ -285,7 +321,9 @@ class PurchaseOrderController extends Controller
             'canShowDevVendorLink' => app()->environment(['local', 'testing']) && $canManageFinance && $isActiveOrder,
             'abilities' => [
                 'can_send' => $canManageFinance && $isActiveOrder,
-                'can_cancel' => $canManageFinance && $isActiveOrder && $purchaseOrder->vendorInvoices->isEmpty(),
+                'can_cancel' => $canManageFinance && $isActiveOrder && $purchaseOrder->vendorInvoices->isEmpty() && $purchaseOrder->goodsReceipts->isEmpty(),
+                'can_record_grn' => $purchaseOrder->buy_type === PurchaseType::Goods && $isReceivableStatus,
+                'can_confirm_service' => $purchaseOrder->buy_type === PurchaseType::Service && $isReceivableStatus && $purchaseOrder->svc_ok_at === null,
             ],
         ]);
     }

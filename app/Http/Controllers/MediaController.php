@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MediaPreset;
+use App\Models\GoodsReceipt;
 use App\Models\VendorInvoice;
 use App\Support\TenantContext;
 use Illuminate\Support\Facades\Storage;
@@ -50,8 +51,40 @@ class MediaController extends Controller
 
         abort_if($invoice === null, 404);
 
-        $path = $invoice->file_path;
-        $expectedPrefix = sprintf('orgs/%d/', $organization->id);
+        return $this->streamPrivateDocument($invoice->file_path, $organization->id);
+    }
+
+    public function grnFile(string $grnUlid, TenantContext $tenantContext): StreamedResponse
+    {
+        $organization = $tenantContext->organization();
+        abort_if($organization === null, 403);
+
+        $grn = GoodsReceipt::forOrganization($organization->id)
+            ->where('ulid', $grnUlid)
+            ->first();
+
+        abort_if($grn === null, 404);
+
+        return $this->streamPrivateDocument($grn->file_path, $organization->id);
+    }
+
+    public function paymentProof(string $invoiceUlid, TenantContext $tenantContext): StreamedResponse
+    {
+        $organization = $tenantContext->organization();
+        abort_if($organization === null, 403);
+
+        $invoice = VendorInvoice::forOrganization($organization->id)
+            ->where('ulid', $invoiceUlid)
+            ->first();
+
+        abort_if($invoice === null, 404);
+
+        return $this->streamPrivateDocument($invoice->pay_file, $organization->id);
+    }
+
+    private function streamPrivateDocument(?string $path, int $organizationId): StreamedResponse
+    {
+        $expectedPrefix = sprintf('orgs/%d/', $organizationId);
 
         if (
             $path === null

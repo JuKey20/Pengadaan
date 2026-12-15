@@ -106,7 +106,8 @@ test('vendor can access login-free portal, download PDF, confirm ETA, upload pho
 
     $photoInv = VendorInvoice::forOrganization($orgA->id)->where('inv_no', 'INV-ML-001')->first();
     expect($photoInv)->not->toBeNull();
-    expect($photoInv?->match_stat)->toBe(InvoiceMatchStatus::Pending);
+    expect($photoInv?->match_stat)->toBe(InvoiceMatchStatus::VarianceDetected);
+    expect($photoInv?->match_json['issues'] ?? [])->toContain('qty_overbilled');
     expect((string) $photoInv?->file_path)->toEndWith('.webp');
     Storage::disk('local')->assertExists((string) $photoInv?->file_path);
     Storage::disk('local')->assertExists(str_replace('.webp', '_thumb.webp', (string) $photoInv?->file_path));

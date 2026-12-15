@@ -14,6 +14,8 @@ class ImageOptimizationService
 {
     public const int MAX_IMAGE_BYTES = 5_242_880; // 5 MB per compressed image
 
+    public const int MAX_PDF_BYTES = 10_485_760; // 10 MB per PDF document
+
     public const int MAX_SOURCE_DIMENSION = 6000;
 
     /**
@@ -109,6 +111,54 @@ class ImageOptimizationService
             height: imagesy($mainImage),
             sizeBytes: strlen($webpBytes),
         );
+    }
+
+    /**
+     * Store either an optimized raster image (Document preset) or a verified PDF in private disk.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function storeDocumentOrPdf(UploadedFile $file, int $orgId, string $pdfSubfolder = 'doc'): string
+    {
+        $realPath = $file->getRealPath();
+        if ($realPath === false || ! is_file($realPath)) {
+            throw new InvalidArgumentException('Uploaded document file is unreadable.');
+        }
+
+        $mimeType = $this->detectRealMimeType($realPath);
+
+        if (in_array($mimeType, self::ALLOWED_MIME_TYPES, true)) {
+            $processed = $this->store($file, $orgId, MediaPreset::Document);
+
+            return $processed->path;
+        }
+
+        if ($mimeType === 'application/pdf') {
+            $size = filesize($realPath);
+            if ($size === false || $size <= 0 || $size > self::MAX_PDF_BYTES) {
+                throw new InvalidArgumentException('PDF document exceeds maximum allowed size (10 MB).');
+            }
+
+            $header = file_get_contents($realPath, false, null, 0, 5);
+            if ($header !== '%PDF-') {
+                throw new InvalidArgumentException('Invalid PDF file signature.');
+            }
+
+            $contents = file_get_contents($realPath);
+            if ($contents === false) {
+                throw new InvalidArgumentException('Unable to read uploaded PDF document.');
+            }
+
+            $safeFolder = preg_replace('/[^a-z0-9_-]/', '', strtolower($pdfSubfolder)) ?: 'doc';
+            $ulid = strtolower((string) Str::ulid());
+            $path = sprintf('orgs/%d/%s/%s.pdf', $orgId, $safeFolder, $ulid);
+
+            Storage::disk(MediaPreset::Document->disk())->put($path, $contents);
+
+            return $path;
+        }
+
+        throw new InvalidArgumentException('Document attachment must be a valid PDF, JPG, PNG, or WebP file.');
     }
 
     public function deleteMedia(string $disk, ?string $path, int $orgId): void

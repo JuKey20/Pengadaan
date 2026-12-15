@@ -3,7 +3,6 @@
 namespace App\Domain\Procurement\Services;
 
 use App\Enums\InvoiceMatchStatus;
-use App\Enums\MediaPreset;
 use App\Enums\PaymentStatus;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\PurchaseRequestStatus;
@@ -20,20 +19,17 @@ use App\Support\Media\ImageOptimizationService;
 use App\Support\SequenceService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class PurchaseOrderService
 {
-    public const int MAX_PDF_BYTES = 10_485_760; // 10 MB
-
     public function __construct(
         private readonly SequenceService $sequenceService,
         private readonly PurchaseOrderPdfService $pdfService,
         private readonly MagicLinkService $magicLinks,
         private readonly VendorNotificationService $vendorNotifications,
         private readonly ImageOptimizationService $imageOptimizer,
+        private readonly InvoiceMatchService $invoiceMatcher,
     ) {}
 
     /**
@@ -339,9 +335,9 @@ class PurchaseOrderService
     ): VendorInvoice {
         /** @var Organization $organization */
         $organization = Organization::query()->findOrFail($purchaseOrder->org_id);
-        $storedPath = $this->storeInvoiceAttachment($attachment, $organization);
+        $storedPath = $this->imageOptimizer->storeDocumentOrPdf($attachment, $organization->id, 'invoice');
 
-        return DB::transaction(function () use ($purchaseOrder, $organization, $payload, $storedPath, $ipAddress): VendorInvoice {
+        $created = DB::transaction(function () use ($purchaseOrder, $organization, $payload, $storedPath, $ipAddress): VendorInvoice {
             /** @var PurchaseOrder $locked */
             $locked = PurchaseOrder::withoutTenantScope()
                 ->with(['vendor', 'items'])
@@ -437,6 +433,8 @@ class PurchaseOrderService
 
             return $invoice;
         });
+
+        return $this->invoiceMatcher->evaluate($created);
     }
 
     /**
@@ -480,51 +478,5 @@ class PurchaseOrderService
 
             return $locked;
         });
-    }
-
-    /**
-     * @throws InvalidArgumentException
-     */
-    private function storeInvoiceAttachment(UploadedFile $file, Organization $organization): string
-    {
-        $realPath = $file->getRealPath();
-        if ($realPath === false || ! is_file($realPath)) {
-            throw new InvalidArgumentException('Uploaded invoice file is unreadable.');
-        }
-
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mimeType = $finfo->file($realPath);
-        $detected = is_string($mimeType) ? $mimeType : '';
-
-        if (in_array($detected, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-            $processed = $this->imageOptimizer->store($file, $organization->id, MediaPreset::Document);
-
-            return $processed->path;
-        }
-
-        if ($detected === 'application/pdf') {
-            $size = filesize($realPath);
-            if ($size === false || $size <= 0 || $size > self::MAX_PDF_BYTES) {
-                throw new InvalidArgumentException('Invoice PDF exceeds maximum allowed size (10 MB).');
-            }
-
-            $header = file_get_contents($realPath, false, null, 0, 5);
-            if ($header !== '%PDF-') {
-                throw new InvalidArgumentException('Invalid PDF file signature.');
-            }
-
-            $ulid = strtolower((string) Str::ulid());
-            $path = sprintf('orgs/%d/invoice/%s.pdf', $organization->id, $ulid);
-            $contents = file_get_contents($realPath);
-            if ($contents === false) {
-                throw new InvalidArgumentException('Unable to read uploaded PDF.');
-            }
-
-            Storage::disk('local')->put($path, $contents);
-
-            return $path;
-        }
-
-        throw new InvalidArgumentException('Invoice attachment must be a valid PDF, JPG, PNG, or WebP file.');
     }
 }
