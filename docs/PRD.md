@@ -1,9 +1,9 @@
-# Dokumen Kebutuhan Produk (PRD v2.0) — Pengadaan
+# Dokumen Kebutuhan Produk (PRD v2.2) — Pengadaan
 
 | Informasi Produk           | Keterangan                                                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Nama Aplikasi**          | **Pengadaan** _(Folder proyek: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                           |
-| **Versi Dokumen**          | v2.1 — Edisi Bahasa Indonesia Lengkap _(Tema Visual Anti-AI-Slop & Aturan Commit AI)_                              |
+| **Versi Dokumen**          | v2.2 — Edisi Lengkap _(Tata Kelola Skill AI, Pipeline Media Aman, Lazy Loading 4-Lapis & Quality Gate 95–99+)_     |
 | **Jenis Produk**           | B2B SaaS — Aplikasi Kontrol Pengadaan & Persetujuan Belanja Perusahaan                                             |
 | **Target Pasar**           | Bilingual (**Bahasa Indonesia & English**); mulai dari Indonesia, siap pasar Global (USD)                          |
 | **Target Pengguna**        | Bisnis berkembang & multi-cabang (15–150 staf: F&B multi-outlet, klinik, startup, distributor/trading, agensi)     |
@@ -56,15 +56,15 @@ Tema resmi **Pengadaan** adalah **Trust Ledger**, dirancang agar nyaman dilihat 
 | **10% Action**    | Tombol aksi utama        | **Crisp Emerald `#059669`** (Hover `#047857`)                            | Emerald `#10B981` (Hover `#059669`)       | Tombol utama (_Buat PR, Setujui, Terbitkan PO, Simpan_), fokus input |
 | **Semantik**      | Sinyal status bisnis     | Bahaya/Selisih `#DC2626`, Peringatan/Committed `#D97706`, Info `#2563EB` | `#EF4444`, `#F59E0B`, `#3B82F6`           | Badge _Over-Budget_, _Selisih Invoice_, _Menunggu Persetujuan_       |
 
-### 2.2 Gaya Visual Resmi: **Swiss Editorial Ledger** (Standar Anti-AI-Slop)
+### 2.2 Gaya Visual Resmi: **Swiss Editorial Ledger** (Standar Anti-AI-Slop & `DESIGN.md`)
 
-Agar **Pengadaan** terlihat seperti software keuangan kelas dunia (**Ramp, Stripe Dashboard, Linear**) dan **tidak pernah terlihat seperti template buatan AI (_AI Slop_)**, seluruh tampilan wajib mengikuti aturan berikut:
+Seluruh arah visual resmi dikelola secara mandiri pada file **`DESIGN.md`** di root proyek dan disaring oleh skill **`antislop` (Mode `during`)**. **Pengadaan** tidak meniru atau mengkloning identitas produk lain, melainkan menerapkan karakter **Swiss Editorial Ledger** yang fokus pada keterbacaan angka dan kecepatan keputusan:
 
 - **Permukaan Datar & Presisi (_Crisp Flat_):** Gunakan batas tipis tajam `1px` (`border-border`) sebagai pemisah konten, bukan bayangan tebal (_heavy drop shadows_) atau efek kaca buram (_blur_) di atas tabel angka.
 - **Radius Sudut Terkendali:** Gunakan sudut rapi `6px–8px` (`--radius: 0.5rem`) yang konsisten — **dilarang** membuat semua kotak terlalu bulat (`rounded-2xl` / `rounded-3xl`) tanpa hierarki.
-- **Angka Keuangan Selalu Sejajar (_Tabular Numbers_):** Semua kolom rupiah/USD, persentase anggaran, dan kuantitas wajib memakai `tabular-nums` dan rata kanan agar mudah dipindai tim Finance dalam sekali lihat.
-- **Dilarang Elemen AI Slop:** Tidak ada warna ungu/indigo generik, tidak ada efek _neon glow_ di dashboard bisnis, tidak ada gradien warna-warni di belakang teks/kartu, tidak ada teks dummy _Lorem ipsum_, dan tidak ada kartu KPI seragam tanpa prioritas informasi.
-- **Interaksi Halus & Cepat:** Efek hover dan klik terasa tegas namun tenang (transisi `150ms`), tetap nyaman dipakai di layar HP `375px` dengan area sentuh minimal `44–48px` (terutama untuk layar persetujuan 1-klik dari WhatsApp).
+- **Angka Keuangan Selalu Sejajar (_Tabular Numbers_):** Semua kolom rupiah/USD, persentase anggaran, kuantitas, dan ukuran berkas wajib memakai `tabular-nums` dan rata kanan agar mudah dipindai tim Finance dalam sekali lihat.
+- **Dilarang Elemen AI Slop:** Tidak ada warna ungu/indigo generik, tidak ada efek _neon glow_ di dashboard bisnis, tidak ada gradien warna-warni di belakang teks/kartu, tidak ada em dash (`—`) di teks antarmuka, tidak ada teks dummy _Lorem ipsum_, dan tidak ada klaim statistik/testimoni fiktif.
+- **Interaksi Halus, Aksesibel & Cepat:** Transisi fungsional `150ms` (patuh `prefers-reduced-motion: reduce`), nyaman di layar HP `375px` dengan area sentuh minimal `44–48px`, kontras minimal WCAG AA (`>= 4.5:1`), serta penuh navigasi keyboard (`Tab`, `Enter`, `Space`, `Escape`).
 
 ---
 
@@ -247,6 +247,7 @@ _Apa itu N+1 Query?_ Bayangkan menampilkan 50 baris PR, lalu aplikasi melakukan 
     - `StatusBadge` (warna & label status PR/PO/Invoice terpusat)
     - `BudgetProgressBar` (bilah progres pemakaian anggaran)
     - `LocaleToggle` (tombol ganti bahasa ID/EN terpusat)
+    - `OptimizedImage` (gambar wajib `width`/`height` anti-CLS, `loading="lazy"` default, dan `priority` khusus LCP)
 - **Backend (Laravel 13):** Validasi dipisah ke `FormRequest`, otorisasi di `Policies`, penomoran dokumen di `SequenceService`, pencatatan audit di `AuditLogger`, dan perhitungan uang selalu memakai `DECIMAL(18,2)` (bukan `float` agar tidak pernah meleset 1 rupiah pun).
 
 ### 7.4 Standar Penulisan Commit Message & Aturan Otomatis untuk AI
@@ -280,6 +281,62 @@ Agar riwayat perubahan kode (_Git History_) selalu rapi, mudah dibaca tim maupun
 2. **`.githooks/commit-msg`** → skrip penjaga otomatis yang menolak commit dengan format asal-asalan (misal `"update"`, `"fix"`, `"wip"`) sekaligus menampilkan contoh format yang benar.
 3. **Diabaikan otomatis untuk commit sistem:** Commit otomatis bawaan Git seperti `Merge ...` atau `Revert ...` tetap diizinkan agar tidak menghambat kerja cabang (_branching_).
 
+### 7.5 Tata Kelola Skill AI (`Skill Routing Matrix`)
+
+Setiap AI agent yang mengembangkan, merancang, mengaudit, atau memperbaiki aplikasi **Pengadaan** **WAJIB** menggunakan skill yang tersedia sesuai domain tugasnya — bukan hanya mengandalkan asumsi mentah — dengan pemetaan baku berikut:
+
+| Domain Tugas                                | Skill Wajib Diaktifkan                                                                                                                           | Tujuan Utama                                                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **UI, Halaman Web, Copywriting & Komentar** | `antislop` (**Mode `during`**) + `antislop-ui`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-code` + `DESIGN.md` | Mencegah AI slop sejak awal, menjaga kontras WCAG AA, mobile `375px`, copy bersih tanpa em dash & buzzword                                                   |
+| **HTML, CSS, DOM, Form, Media & CWV**       | `modern-web-guidance` (**WAJIB dijalankan pertama**)                                                                                             | Menggunakan Web Platform API modern (`Baseline Widely available`, fitur `Newly available` hanya dengan progressive enhancement / fallback ringan ≤ 20 baris) |
+| **Rekayasa UI & Mobile Experience**         | `frontend-ui-engineering`, `mobile-native`, `emil-design-eng`                                                                                    | Kontrol sentuh ≥ `44px`, anti auto-zoom iOS, focus state jelas, bebas sticky hover                                                                           |
+| **Animasi & Gestur**                        | `animate`, `animation-performance`, `choreograph`, `gestures`, `remove-animations`                                                               | Gerakan composite-only 60fps sesuai dial `MOTION: 1` di `DESIGN.md`                                                                                          |
+| **Layout Shift & Optimasi Performa**        | `performance-optimization`, `fix-layout-shift`, `debug-optimize-lcp`                                                                             | CLS `0`, LCP `< 1.8s`, INP `< 100ms`, optimasi bundle, asset, dan query                                                                                      |
+| **Keamanan, Upload, Auth & OWASP**          | `security-and-hardening`, `api-security-testing`, `find-security-vulnerabilities-in-code`, `owasp-top-10-testing`                                | Isolasi multi-tenant, keamanan upload anti-XSS/Pixel-Flood, magic link, sanitasi input                                                                       |
+| **Backend, API, Skema & Pengujian**         | `api-and-interface-design`, `test-driven-development`, `debugging-and-error-recovery`, `incremental-implementation`, `code-simplification`       | Kontrak stabil, anti N+1, skema ≤ 12 karakter, Pest 5 + Larastan Level 7                                                                                     |
+| **Review, Kualitas & Audit Browser**        | `code-review-and-quality`, `doubt-driven-development`, `a11y-debugging`, `browser-testing-with-devtools`, `break-ui`                             | Verifikasi visual/console nyata, stress-test data ekstrem, audit sebelum rilis                                                                               |
+
+### 7.6 Standar Upload, Kompresi, Resize & Keamanan Media
+
+Seluruh fitur yang menerima unggahan gambar atau dokumen (Logo Perusahaan F-04, Invoice Vendor F-11, Surat Jalan GRN & Bukti Transfer F-12, serta aset masa depan) **WAJIB** melewati pipeline terpusat (**Hybrid Client Pre-Compression + Server Canonical Processing** berbasis **PHP 8.4 GD Native**, tanpa menambah library berat):
+
+1. **Batas Ukuran & Anti-Kehabisan Memori (OOM/DoS Guard):**
+    - **Batas total lampiran per transaksi:** maksimal **25 MB** (maksimal **5 file**).
+    - **Pre-kompresi di Browser (`resources/js/lib/image-compressor.ts`):** Foto besar dari kamera HP (misal 10–20 MB) langsung di-resize dan dikompresi ke **WebP** lewat Browser Canvas API sebelum dikirim ke server agar hemat kuota, cepat di sinyal 4G, dan tidak membebani RAM server.
+    - **Batas Server Wajib:** maksimal **5 MB per file gambar** (setelah pre-kompresi client), maksimal **10 MB per file PDF**, dan batas resolusi sumber maksimal **6000×6000 px** (diperiksa via `getimagesize()` _sebelum_ decode GD untuk mencegah serangan _Pixel Flood / Decompression Bomb_).
+2. **Keamanan & Privasi File:**
+    - Validasi MIME nyata berbasis _magic bytes_ (`finfo` / `mimetypes`: hanya `image/jpeg`, `image/png`, `image/webp` untuk gambar, serta `application/pdf` khusus dokumen invoice).
+    - **Tolak SVG** untuk seluruh unggahan pengguna (mencegah _Stored XSS_).
+    - Nama file selalu diganti dengan **ULID acak** (`orgs/{org_id}/{preset}/{ulid}.webp`); nama file asli dari client tidak pernah dipakai di path storage.
+    - **Auto-orientasi EXIF lalu Re-encode Penuh:** Setiap gambar JPEG dirotasi sesuai orientasi kamera, lalu di-encode ulang oleh GD ke WebP sehingga seluruh metadata **EXIF/GPS** serta payload berbahaya yang disisipkan otomatis terhapus.
+    - **Penyimpanan Private Disk (`storage/app/private`):** Seluruh file bisnis (Logo, GRN, Invoice, Bukti Transfer) disimpan di private disk dan hanya dapat diakses melalui endpoint berotorisasi `TenantContext` (`MediaController`) dengan header `X-Content-Type-Options: nosniff` dan `Cache-Control: private, max-age=86400`.
+3. **Matriks Preset Ukuran Tampil (`App\Enums\MediaPreset`):**
+
+| Preset  | Kegunaan di Aplikasi                          | Ukuran Maksimal (`scaleDown`)                   | Format Output & Kualitas            | Catatan                                                            |
+| ------- | --------------------------------------------- | ----------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------ |
+| `logo`  | Logo Perusahaan (Header & PDF PO)             | `512 × 256` px                                  | **WebP** (q=88) + **PNG** fallback  | Menjaga transparansi alpha; PNG untuk kompatibilitas render PDF PO |
+| `doc`   | Surat Jalan GRN, Foto Invoice, Bukti Transfer | Display `1600 × 1600` px + Thumb `400 × 400` px | **WebP** (Display q=82, Thumb q=75) | Teks nominal & nomor faktur tetap tajam saat di-zoom Finance       |
+| `thumb` | Avatar User / Foto Item Katalog (opsional)    | `512 × 512` px                                  | **WebP** (q=80)                     | Ringan untuk pratinjau kartu & daftar                              |
+
+### 7.7 Standar Performa, Lazy Loading 4-Lapis, Import Selektif & Quality Gate (95–99+)
+
+1. **Lazy Loading 4 Lapis (Frontend):**
+    - **Lapis 1 — Page & Layout Splitting:** Pertahankan Inertia v3 page-level code splitting (dilarang `{ eager: true }`) dan gunakan **Lazy Layout Wrappers** (`React.lazy` + `Suspense`) di `resources/js/app.tsx` agar halaman publik (`welcome`, `onboarding/*`, `public/*`) tidak mengunduh kode sidebar/dashboard.
+    - **Lapis 2 — Component Splitting:** Komponen berat/kondisional (pratinjau dokumen/PDF, grafik analitik, dialog kompleks) wajib memakai `React.lazy()` + `<Suspense>`.
+    - **Lapis 3 — Data Splitting:** Data non-kritis di dasbor dan tabel berat memakai `Inertia::defer()` serta _partial reloads_. _(Catatan: di backend Eloquent tetap berlaku **anti lazy-loading** melalui `Model::shouldBeStrict()` untuk mencegah N+1 Query.)_
+    - **Lapis 4 — Media & Rendering:**
+        - Seluruh elemen gambar memakai komponen `OptimizedImage` yang mewajibkan `width`, `height`, dan `alt` (CLS = `0`).
+        - Gambar di bawah lipatan (_below-the-fold_) wajib `loading="lazy"` + `decoding="async"` (tanpa `fetchpriority="low"`).
+        - **Pengecualian Wajib LCP:** Gambar utama di atas lipatan (_above-the-fold_ / hero) **DILARANG** `loading="lazy"` dan wajib memakai `priority` (`loading="eager"` + `fetchpriority="high"`).
+        - Daftar atau tabel panjang di bawah lipatan memakai `content-visibility: auto` yang wajib dipasangkan dengan `contain-intrinsic-size`.
+2. **Import Selektif & Dependency Budget:**
+    - **Dilarang namespace/barrel import berat** (`import * as ...` untuk ikon atau utilitas) dan dilarang library monolitik seperti `moment` atau `lodash` (dijaga otomatis oleh linter di `vite.config.ts`). Selalu gunakan _named import_ spesifik (`import { Upload } from 'lucide-react'`).
+    - **Utamakan Web Platform API Native** (`Intl.NumberFormat`, `Intl.DateTimeFormat`, `<dialog>`, `popover`, Canvas API) sebelum menambah dependency npm/composer baru.
+    - **Target Budget Bundle:** Bundle awal halaman publik `< 150 KB` gzipped (dipantau pada setiap `npm.cmd run build`).
+3. **Target Quality Gate Terukur (Patuh `antislop` R-40 — Wajib Diukur, Dilarang Diklaim Tanpa Bukti):**
+    - **Halaman Publik / Landing Page:** Target Lighthouse Performance `≥ 95–99`, Accessibility `100`, Best Practices `100`, SEO `≥ 95`.
+    - **Halaman Workspace Operasional:** Target LCP `< 1.8s`, INP `< 100ms`, CLS `0`, Accessibility `100`, Best Practices `100`, dan `0` console errors.
+
 ---
 
 ## 8. Diagram Alur Bisnis Utama
@@ -311,11 +368,11 @@ flowchart TD
 
 ## 9. Roadmap Pengerjaan Bertahap
 
-| Tahap                                          | Fokus Utama                                                                                                                                                                     | Hasil Nyata yang Bisa Diuji                                                            |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Tahap 1 (Refactor Standar PRD v2.0)**        | Standarisasi skema ≤ 12 karakter, Tema warna **Trust Ledger (60/30/10)**, `Model::shouldBeStrict()` anti N+1, Komponen Reusable UI, Undang Tim & Pengaturan Perusahaan          | Seluruh test Pest + Larastan Level 7 + `SchemaNamingConventionTest` + Build lulus 100% |
-| **Tahap 2 (PR & Persetujuan 1-Klik)**          | Form PR Hybrid (`Barang`/`Jasa`, Katalog + Ketik Bebas, Bilah Dampak Anggaran), Duplikat PR Ditolak, Mesin Approval Berjenjang, Antrean Persetujuan, Link 1-Klik Email/WA/Slack | PR lengkap bisa diajukan & disetujui 1 klik dari HP tanpa login                        |
-| **Tahap 3 (PO, PDF & Tautan Vendor)**          | Konversi PR → PO (otomatis & antrean pilih vendor Finance), PDF PO Bilingual berlogo + QR, Tautan Vendor Tanpa Login (Konfirmasi ETA + Upload Invoice)                          | Vendor bisa konfirmasi PO & kirim invoice tanpa bikin akun                             |
-| **Tahap 4 (GRN, Jasa & 3-Way/2-Way Match)**    | Pencatatan GRN parsial/penuh + Surat Jalan, Konfirmasi Jasa Selesai, Mesin 3-Way & 2-Way Match, Override Finance, Status Pembayaran                                             | Selisih harga/jumlah terdeteksi otomatis sebelum dibayar                               |
-| **Tahap 5 (Dasbor, Audit & Export Akuntansi)** | Dasbor analitik lengkap per role, Pencarian Log Audit permanen, Export CSV/Excel format Accurate/Jurnal/Xero/QuickBooks                                                         | Tim Finance siap tutup buku bulanan dalam 1 klik                                       |
-| **Tahap 6 (Self-Serve Launch & Billing)**      | Landing Page Bilingual, Demo Instan 1-Klik, Pembatasan Kuota & Mode Read-Only pasca Trial 14 Hari, Dual Payment Gateway (Midtrans IDR + Lemon Squeezy USD)                      | Produk siap diluncurkan untuk menggaet pelanggan berbayar pertama                      |
+| Tahap                                          | Fokus Utama                                                                                                                                                                                                                                                                                          | Hasil Nyata yang Bisa Diuji                                                                                              |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Tahap 1 (Refactor Standar PRD v2.2)**        | Standarisasi skema ≤ 12 karakter, `DESIGN.md` & Tema **Trust Ledger (60/30/10)**, Tata Kelola Skill AI, `Model::shouldBeStrict()` anti N+1, Pipeline Media Aman (`ImageOptimizationService` + Upload Logo), Lazy Layout & `OptimizedImage`, Komponen Reusable UI, Undang Tim & Pengaturan Perusahaan | Seluruh test Pest + Larastan Level 7 + `SchemaNamingConventionTest` + Media/Logo tests + Lint/Typecheck/Build lulus 100% |
+| **Tahap 2 (PR & Persetujuan 1-Klik)**          | Form PR Hybrid (`Barang`/`Jasa`, Katalog + Ketik Bebas, Bilah Dampak Anggaran), Duplikat PR Ditolak, Mesin Approval Berjenjang, Antrean Persetujuan, Link 1-Klik Email/WA/Slack                                                                                                                      | PR lengkap bisa diajukan & disetujui 1 klik dari HP tanpa login                                                          |
+| **Tahap 3 (PO, PDF & Tautan Vendor)**          | Konversi PR → PO (otomatis & antrean pilih vendor Finance), PDF PO Bilingual berlogo + QR, Tautan Vendor Tanpa Login (Konfirmasi ETA + Upload Invoice)                                                                                                                                               | Vendor bisa konfirmasi PO & kirim invoice tanpa bikin akun                                                               |
+| **Tahap 4 (GRN, Jasa & 3-Way/2-Way Match)**    | Pencatatan GRN parsial/penuh + Surat Jalan, Konfirmasi Jasa Selesai, Mesin 3-Way & 2-Way Match, Override Finance, Status Pembayaran                                                                                                                                                                  | Selisih harga/jumlah terdeteksi otomatis sebelum dibayar                                                                 |
+| **Tahap 5 (Dasbor, Audit & Export Akuntansi)** | Dasbor analitik lengkap per role, Pencarian Log Audit permanen, Export CSV/Excel format Accurate/Jurnal/Xero/QuickBooks                                                                                                                                                                              | Tim Finance siap tutup buku bulanan dalam 1 klik                                                                         |
+| **Tahap 6 (Self-Serve Launch & Billing)**      | Landing Page Bilingual, Demo Instan 1-Klik, Pembatasan Kuota & Mode Read-Only pasca Trial 14 Hari, Dual Payment Gateway (Midtrans IDR + Lemon Squeezy USD)                                                                                                                                           | Produk siap diluncurkan untuk menggaet pelanggan berbayar pertama                                                        |

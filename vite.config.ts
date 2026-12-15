@@ -51,6 +51,25 @@ export default defineConfig({
             denyWarnings: true,
             typeAware: true,
         },
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: [
+                        {
+                            name: 'moment',
+                            message:
+                                'Use native Intl.DateTimeFormat instead of moment to keep bundles lean.',
+                        },
+                        {
+                            name: 'lodash',
+                            message:
+                                'Avoid importing full lodash. Write a small native utility instead.',
+                        },
+                    ],
+                },
+            ],
+        },
     },
     fmt: {
         printWidth: 80,

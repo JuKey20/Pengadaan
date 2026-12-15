@@ -1,12 +1,27 @@
-import { Head, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { Trash2, Upload } from 'lucide-react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { FormField } from '@/components/pengadaan/form-field';
+import { OptimizedImage } from '@/components/pengadaan/optimized-image';
 import { PageHeader } from '@/components/pengadaan/page-header';
 import { RadioCardGroup } from '@/components/pengadaan/radio-card-group';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { useTranslation } from '@/hooks/use-translation';
+import {
+    compressImageBeforeUpload,
+    formatByteSize,
+    MAX_SINGLE_IMAGE_BYTES,
+    validateUploadBatch,
+} from '@/lib/image-compressor';
 
 type OrgSettingsProps = {
     organization: {
@@ -22,11 +37,20 @@ type OrgSettingsProps = {
         tol_pct: number;
         wa_driver: 'log' | 'fonnte' | 'meta_cloud';
         slack_url: string;
+        logo_url: string | null;
     };
 };
 
 export default function OrgSettingsEdit({ organization }: OrgSettingsProps) {
     const { t } = useTranslation();
+    const logoInputRef = useRef<HTMLInputElement>(null);
+    const [logoBusyState, setLogoBusyState] = useState<
+        'idle' | 'compressing' | 'uploading' | 'deleting'
+    >('idle');
+    const [logoError, setLogoError] = useState<string | null>(null);
+    const [compressionSummary, setCompressionSummary] = useState<string | null>(
+        null,
+    );
 
     const { data, setData, patch, processing, errors } = useForm({
         name: organization.name,
@@ -50,6 +74,89 @@ export default function OrgSettingsEdit({ organization }: OrgSettingsProps) {
         });
     };
 
+    const handleLogoSelect = async (
+        e: ChangeEvent<HTMLInputElement>,
+    ): Promise<void> => {
+        const selectedFile = e.target.files?.[0];
+        e.target.value = '';
+
+        if (!selectedFile) {
+            return;
+        }
+
+        setLogoError(null);
+        setCompressionSummary(null);
+
+        const batchError = validateUploadBatch([selectedFile]);
+        if (batchError === 'unsupported_type') {
+            setLogoError(t('org_settings.logo_invalid_type'));
+            return;
+        }
+
+        if (batchError === 'batch_too_large') {
+            setLogoError(t('org_settings.logo_too_large'));
+            return;
+        }
+
+        setLogoBusyState('compressing');
+
+        try {
+            const compressed = await compressImageBeforeUpload(
+                selectedFile,
+                'logo',
+            );
+
+            if (compressed.file.size > MAX_SINGLE_IMAGE_BYTES) {
+                setLogoError(t('org_settings.logo_too_large'));
+                setLogoBusyState('idle');
+                return;
+            }
+
+            const summary = t('org_settings.logo_compressed_info')
+                .replace(':before', formatByteSize(compressed.originalBytes))
+                .replace(':after', formatByteSize(compressed.compressedBytes));
+
+            setLogoBusyState('uploading');
+
+            router.post(
+                '/org-settings/logo',
+                { logo: compressed.file },
+                {
+                    forceFormData: true,
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setCompressionSummary(summary);
+                        toast.success(t('org_settings.logo_updated'));
+                    },
+                    onError: (uploadErrors) => {
+                        setLogoError(
+                            uploadErrors.logo ??
+                                t('org_settings.logo_invalid_type'),
+                        );
+                    },
+                    onFinish: () => setLogoBusyState('idle'),
+                },
+            );
+        } catch {
+            setLogoError(t('org_settings.logo_invalid_type'));
+            setLogoBusyState('idle');
+        }
+    };
+
+    const handleLogoDelete = (): void => {
+        setLogoError(null);
+        setCompressionSummary(null);
+        setLogoBusyState('deleting');
+
+        router.delete('/org-settings/logo', {
+            preserveScroll: true,
+            onSuccess: () => toast.success(t('org_settings.logo_deleted')),
+            onFinish: () => setLogoBusyState('idle'),
+        });
+    };
+
+    const isLogoBusy = logoBusyState !== 'idle';
+
     return (
         <>
             <Head title={t('org_settings.title')} />
@@ -59,6 +166,100 @@ export default function OrgSettingsEdit({ organization }: OrgSettingsProps) {
                     title={t('org_settings.title')}
                     subtitle={t('org_settings.subtitle')}
                 />
+
+                <Card className="max-w-3xl">
+                    <CardHeader>
+                        <CardTitle className="text-base">
+                            {t('org_settings.logo_title')}
+                        </CardTitle>
+                        <CardDescription>
+                            {t('org_settings.logo_description')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                            {organization.logo_url ? (
+                                <div className="flex h-24 w-52 shrink-0 items-center justify-center rounded-md border border-border bg-background p-2">
+                                    <OptimizedImage
+                                        src={organization.logo_url}
+                                        alt={organization.name}
+                                        width={200}
+                                        height={80}
+                                        className="max-h-20 w-auto object-contain"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="flex h-24 w-52 shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-muted/40 px-3 text-center text-xs text-muted-foreground">
+                                    {t('org_settings.logo_empty')}
+                                </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                    ref={logoInputRef}
+                                    id="org-logo-input"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="sr-only"
+                                    disabled={isLogoBusy}
+                                    onChange={handleLogoSelect}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={isLogoBusy}
+                                    onClick={() =>
+                                        logoInputRef.current?.click()
+                                    }
+                                    className="min-h-11 cursor-pointer gap-2"
+                                >
+                                    <Upload
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                    {logoBusyState === 'compressing'
+                                        ? t('org_settings.logo_compressing')
+                                        : logoBusyState === 'uploading'
+                                          ? t('org_settings.logo_uploading')
+                                          : organization.logo_url
+                                            ? t('org_settings.logo_replace')
+                                            : t('org_settings.logo_upload')}
+                                </Button>
+
+                                {organization.logo_url && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        disabled={isLogoBusy}
+                                        onClick={handleLogoDelete}
+                                        className="min-h-11 cursor-pointer gap-2 text-destructive hover:text-destructive"
+                                    >
+                                        <Trash2
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        {t('org_settings.logo_remove')}
+                                    </Button>
+                                )}
+                            </div>
+                        </div>
+
+                        {compressionSummary && (
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                                {compressionSummary}
+                            </p>
+                        )}
+
+                        {logoError && (
+                            <p
+                                role="alert"
+                                className="text-sm font-medium text-destructive"
+                            >
+                                {logoError}
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
 
                 <form
                     method="POST"

@@ -6,6 +6,7 @@ use App\Http\Controllers\CatalogItemController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\OrganizationOnboardingController;
 use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\OrgSettingsController;
@@ -56,6 +57,10 @@ Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
 
     Route::get('org-settings', [OrgSettingsController::class, 'edit'])->name('org-settings.edit');
     Route::patch('org-settings', [OrgSettingsController::class, 'update'])->name('org-settings.update');
+    Route::post('org-settings/logo', [OrgSettingsController::class, 'uploadLogo'])->name('org-settings.logo.store');
+    Route::delete('org-settings/logo', [OrgSettingsController::class, 'deleteLogo'])->name('org-settings.logo.destroy');
+
+    Route::get('media/org-logo/{orgUlid}', [MediaController::class, 'orgLogo'])->name('media.org-logo');
 });
 
 require __DIR__.'/settings.php';

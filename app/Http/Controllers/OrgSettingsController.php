@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MediaPreset;
+use App\Http\Requests\UploadOrgLogoRequest;
 use App\Support\AuditLogger;
+use App\Support\Media\ImageOptimizationService;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,6 +36,14 @@ class OrgSettingsController extends Controller
                 'wa_driver' => $organization->wa_driver,
                 'slack_url' => $organization->slack_url ?? '',
                 'logo_path' => $organization->logo_path,
+                'logo_url' => $organization->logo_path !== null
+                    ? route('media.org-logo', [
+                        'orgUlid' => $organization->ulid,
+                        'v' => $organization->updated_at !== null
+                            ? $organization->updated_at->timestamp
+                            : 1,
+                    ])
+                    : null,
             ],
         ]);
     }
@@ -92,5 +104,71 @@ class OrgSettingsController extends Controller
         );
 
         return back()->with('success', __('app.org_settings.updated'));
+    }
+
+    public function uploadLogo(
+        UploadOrgLogoRequest $request,
+        TenantContext $tenantContext,
+        ImageOptimizationService $optimizer,
+    ): RedirectResponse {
+        $organization = $tenantContext->organization();
+        abort_if($organization === null, 403);
+
+        $file = $request->file('logo');
+        abort_unless($file instanceof UploadedFile, 422);
+
+        $oldLogoPath = $organization->logo_path;
+        $processed = $optimizer->store($file, $organization->id, MediaPreset::Logo);
+
+        $organization->update([
+            'logo_path' => $processed->path,
+        ]);
+
+        if ($oldLogoPath !== null && $oldLogoPath !== $processed->path) {
+            $optimizer->deleteMedia(MediaPreset::Logo->disk(), $oldLogoPath, $organization->id);
+        }
+
+        AuditLogger::record(
+            event: 'organization.logo_updated',
+            auditable: $organization,
+            actor: $request->user(),
+            oldValues: ['logo_path' => $oldLogoPath],
+            newValues: [
+                'logo_path' => $processed->path,
+                'width' => $processed->width,
+                'height' => $processed->height,
+                'size_bytes' => $processed->sizeBytes,
+            ],
+            orgId: $organization->id,
+        );
+
+        return back()->with('success', __('app.org_settings.logo_updated'));
+    }
+
+    public function deleteLogo(
+        Request $request,
+        TenantContext $tenantContext,
+        ImageOptimizationService $optimizer,
+    ): RedirectResponse {
+        $organization = $tenantContext->organization();
+        $role = $tenantContext->role();
+        abort_if($organization === null || $role === null || ! $role->canManageOrganization(), 403);
+
+        $oldLogoPath = $organization->logo_path;
+        if ($oldLogoPath !== null) {
+            $optimizer->deleteMedia(MediaPreset::Logo->disk(), $oldLogoPath, $organization->id);
+            $organization->update(['logo_path' => null]);
+
+            AuditLogger::record(
+                event: 'organization.logo_deleted',
+                auditable: $organization,
+                actor: $request->user(),
+                oldValues: ['logo_path' => $oldLogoPath],
+                newValues: ['logo_path' => null],
+                orgId: $organization->id,
+            );
+        }
+
+        return back()->with('success', __('app.org_settings.logo_deleted'));
     }
 }
