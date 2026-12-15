@@ -26,6 +26,7 @@ class PurchaseRequestService
         private readonly ApprovalEngineService $approvalEngine,
         private readonly MagicLinkService $magicLinks,
         private readonly ApprovalNotificationService $notifications,
+        private readonly PurchaseOrderService $purchaseOrders,
     ) {}
 
     /**
@@ -320,6 +321,10 @@ class PurchaseRequestService
                     plainToken: $outcome['plainToken'],
                 );
             }
+        } elseif ($outcome['pr']->status === PurchaseRequestStatus::Approved && $outcome['pr']->vendor_id !== null) {
+            $this->purchaseOrders->issueFromApprovedPr($outcome['pr'], $organization, $actor);
+
+            return $outcome['pr']->fresh() ?? $outcome['pr'];
         }
 
         return $outcome['pr'];
@@ -506,6 +511,10 @@ class PurchaseRequestService
                     plainToken: $outcome['nextToken'],
                 );
             }
+        } elseif ($outcome['pr']->status === PurchaseRequestStatus::Approved && $outcome['pr']->vendor_id !== null) {
+            $this->purchaseOrders->issueFromApprovedPr($outcome['pr'], $outcome['org'], $actor);
+
+            return $outcome['pr']->fresh() ?? $outcome['pr'];
         }
 
         return $outcome['pr'];

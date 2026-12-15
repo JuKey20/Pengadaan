@@ -2,6 +2,12 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-15] Feat (PO & Vendor): Selesaikan Tahap 3 (Konversi PO, PDF Berlogo QR & Portal Vendor Tanpa Login)
+
+- Memasang `barryvdh/laravel-dompdf` dan memanfaatkan `bacon/bacon-qr-code` (sudah tersedia) untuk `PurchaseOrderPdfService` + template bilingual `resources/views/pdf/purchase-order.blade.php` dengan logo PNG base64 dari private disk dan QR verifikasi.
+- Membangun `PurchaseOrderService`, `VendorNotificationService` (Email berlampiran PDF + WA adapter), `PurchaseOrderController`, `VendorPortalController`, `MediaController::invoiceFile`, hook auto-PO di `PurchaseRequestService`, serta token multi-use 30 hari di `MagicLinkService`.
+- Membangun UI `purchase-orders/index|show`, `public/vendor-po` (mobile-first `375px` dengan pre-kompresi foto invoice `image-compressor.ts` + upload PDF), menu Sidebar PO, tautan PO di `purchase-requests/show`, serta 2 suite Pest (`PurchaseOrderFlowTest`, `VendorPortalTest`).
+
 ## [2026-12-15] Feat (PR & Approval): Selesaikan Tahap 2 (PR Hybrid, Persetujuan 1-Klik & Akun Superadmin)
 
 - Menambahkan `database/seeders/SuperAdminSeeder.php` (akun Owner terverifikasi default `superadmin@pengadaan.local` / `Admin12345!`, idempotent, configurable via `.env`) dan mendaftarkannya di `DatabaseSeeder.php`.

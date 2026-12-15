@@ -4,6 +4,13 @@
 
 ---
 
+## ADR-006: PDF PO Berlogo via `barryvdh/laravel-dompdf` + QR Lokal via `bacon/bacon-qr-code`
+
+- **Tanggal:** 2026-12-15 | **Status:** Accepted
+- **Konteks:** Fitur F-10 membutuhkan file binary `.pdf` resmi Pesanan Pembelian (PO) bilingual dengan logo perusahaan dan QR Code verifikasi yang dapat diunduh maupun dilampirkan langsung ke email vendor tanpa bergantung pada headless Chromium atau API eksternal.
+- **Keputusan:** Memasang `barryvdh/laravel-dompdf` (murni PHP), merender logo dari varian `.png` yang sudah disiapkan `ImageOptimizationService` sebagai base64 data URI, serta menggunakan `bacon/bacon-qr-code` (sudah tersedia di `vendor/` dari Fortify) sebagai QR SVG base64 lokal.
+- **Alternatif Ditolak:** Headless Chrome/Browsershot (berat di server produksi/Windows), HTML print-only (tidak menghasilkan file `.pdf` lampiran email), dan API QR eksternal (risiko privasi & kegagalan jaringan).
+
 ## ADR-005: Sistem Memori Rekayasa 4 File & Pengingat Non-Blocking Pre-Commit
 
 - **Tanggal:** 2026-12-15 | **Status:** Accepted

@@ -12,9 +12,11 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\OrganizationOnboardingController;
 use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\OrgSettingsController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\VendorPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -26,6 +28,15 @@ Route::middleware(['throttle:20,1'])->group(function (): void {
         ->name('magic-approval.show');
     Route::post('approve/{token}', [MagicApprovalController::class, 'decide'])
         ->name('magic-approval.decide');
+
+    Route::get('v/po/{token}', [VendorPortalController::class, 'show'])
+        ->name('vendor-portal.show');
+    Route::get('v/po/{token}/pdf', [VendorPortalController::class, 'downloadPdf'])
+        ->name('vendor-portal.pdf');
+    Route::post('v/po/{token}/confirm', [VendorPortalController::class, 'confirm'])
+        ->name('vendor-portal.confirm');
+    Route::post('v/po/{token}/invoices', [VendorPortalController::class, 'uploadInvoice'])
+        ->name('vendor-portal.invoices.store');
 });
 
 Route::middleware(['auth'])->group(function (): void {
@@ -55,6 +66,14 @@ Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
     Route::post('purchase-requests/{purchaseRequest}/cancel', [PurchaseRequestController::class, 'cancel'])->name('purchase-requests.cancel');
     Route::post('purchase-requests/{purchaseRequest}/dev-magic-link', [PurchaseRequestController::class, 'reissueDevLink'])
         ->name('purchase-requests.dev-magic-link');
+    Route::post('purchase-requests/{purchaseRequest}/issue-po', [PurchaseOrderController::class, 'issueFromPr'])
+        ->name('purchase-requests.issue-po');
+
+    Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
+    Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('purchase-orders.show');
+    Route::post('purchase-orders/{purchaseOrder}/send', [PurchaseOrderController::class, 'send'])->name('purchase-orders.send');
+    Route::get('purchase-orders/{purchaseOrder}/pdf', [PurchaseOrderController::class, 'downloadPdf'])->name('purchase-orders.pdf');
+    Route::post('purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
 
     Route::get('approvals', [ApprovalInboxController::class, 'index'])->name('approvals.index');
     Route::post('approvals/{approvalStep}/decide', [ApprovalInboxController::class, 'decide'])->name('approvals.decide');
@@ -86,6 +105,7 @@ Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
     Route::delete('org-settings/logo', [OrgSettingsController::class, 'deleteLogo'])->name('org-settings.logo.destroy');
 
     Route::get('media/org-logo/{orgUlid}', [MediaController::class, 'orgLogo'])->name('media.org-logo');
+    Route::get('media/invoice-file/{invoiceUlid}', [MediaController::class, 'invoiceFile'])->name('media.invoice-file');
 });
 
 require __DIR__.'/settings.php';

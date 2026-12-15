@@ -161,6 +161,7 @@ class PurchaseRequestController extends Controller
             'suggestedVendor:id,code,name',
             'items',
             'approvalSteps.approver:id,name,email',
+            'purchaseOrder:id,ulid,pr_id,po_no,status',
         ]);
 
         $budgetImpact = null;
@@ -243,6 +244,11 @@ class PurchaseRequestController extends Controller
                     'code' => $purchaseRequest->suggestedVendor->code,
                     'name' => $purchaseRequest->suggestedVendor->name,
                 ] : null,
+                'purchase_order' => $purchaseRequest->purchaseOrder !== null ? [
+                    'ulid' => $purchaseRequest->purchaseOrder->ulid,
+                    'po_no' => $purchaseRequest->purchaseOrder->po_no,
+                    'status' => $purchaseRequest->purchaseOrder->status->value,
+                ] : null,
                 'items' => $purchaseRequest->items->map(static fn ($item): array => [
                     'id' => $item->id,
                     'item_name' => $item->item_name,
@@ -275,6 +281,10 @@ class PurchaseRequestController extends Controller
                     && ($isRequester || $canManageOrg),
                 'can_duplicate' => $purchaseRequest->status === PurchaseRequestStatus::Rejected && ($isRequester || $canManageOrg),
                 'can_decide' => $canDecideActiveStep,
+                'can_issue_po' => $purchaseRequest->status === PurchaseRequestStatus::Approved
+                    && $purchaseRequest->purchaseOrder === null
+                    && $role !== null
+                    && $role->canManageFinance(),
             ],
         ]);
     }

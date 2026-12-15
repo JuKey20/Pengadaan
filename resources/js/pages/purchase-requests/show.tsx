@@ -48,6 +48,7 @@ type PrDetailProps = {
         department: { id: number; code: string; name: string } | null;
         requester: { id: number; name: string; email: string } | null;
         vendor: { id: number; code: string; name: string } | null;
+        purchase_order: { ulid: string; po_no: string; status: string } | null;
         items: Array<{
             id: number;
             item_name: string;
@@ -89,6 +90,7 @@ type PrDetailProps = {
         can_cancel: boolean;
         can_duplicate: boolean;
         can_decide: boolean;
+        can_issue_po: boolean;
     };
 };
 
@@ -275,18 +277,64 @@ export default function PurchaseRequestShow({
                     }
                 />
 
-                {purchaseRequest.status === 'approved' && (
+                {purchaseRequest.purchase_order && (
                     <div
                         role="status"
-                        className="flex items-start gap-2.5 rounded-md border border-primary/40 bg-primary/10 p-4 text-sm text-foreground"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary/10 p-4 text-sm text-foreground"
                     >
-                        <CheckCircle2
-                            className="mt-0.5 size-5 shrink-0 text-primary"
-                            aria-hidden="true"
-                        />
-                        <span>{t('pr.ready_for_po')}</span>
+                        <div className="flex items-center gap-2.5">
+                            <CheckCircle2
+                                className="size-5 shrink-0 text-primary"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                {t('status.converted_to_po')}:{' '}
+                                <strong className="font-mono">
+                                    {purchaseRequest.purchase_order.po_no}
+                                </strong>
+                            </span>
+                        </div>
+                        <Button
+                            asChild
+                            size="sm"
+                            className="min-h-11 cursor-pointer"
+                        >
+                            <Link
+                                href={`/purchase-orders/${purchaseRequest.purchase_order.ulid}`}
+                            >
+                                {t('po.view_po')} (
+                                {purchaseRequest.purchase_order.po_no})
+                            </Link>
+                        </Button>
                     </div>
                 )}
+
+                {purchaseRequest.status === 'approved' &&
+                    !purchaseRequest.purchase_order && (
+                        <div
+                            role="status"
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary/10 p-4 text-sm text-foreground"
+                        >
+                            <div className="flex items-start gap-2.5">
+                                <CheckCircle2
+                                    className="mt-0.5 size-5 shrink-0 text-primary"
+                                    aria-hidden="true"
+                                />
+                                <span>{t('pr.ready_for_po')}</span>
+                            </div>
+                            {abilities.can_issue_po && (
+                                <Button
+                                    asChild
+                                    size="sm"
+                                    className="min-h-11 cursor-pointer"
+                                >
+                                    <Link href="/purchase-orders">
+                                        {t('po.issue_po_action')}
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
+                    )}
 
                 {purchaseRequest.status === 'rejected' && (
                     <div
