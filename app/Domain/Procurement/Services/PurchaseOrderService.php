@@ -2,6 +2,7 @@
 
 namespace App\Domain\Procurement\Services;
 
+use App\Domain\Billing\Services\SubscriptionGuardService;
 use App\Enums\InvoiceMatchStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PurchaseOrderStatus;
@@ -30,6 +31,7 @@ class PurchaseOrderService
         private readonly VendorNotificationService $vendorNotifications,
         private readonly ImageOptimizationService $imageOptimizer,
         private readonly InvoiceMatchService $invoiceMatcher,
+        private readonly SubscriptionGuardService $subscriptionGuard,
     ) {}
 
     /**
@@ -49,6 +51,8 @@ class PurchaseOrderService
         User $actor,
         ?array $overrides = null,
     ): PurchaseOrder {
+        $this->subscriptionGuard->assertCanIssuePurchaseOrder($organization);
+
         $po = DB::transaction(function () use ($purchaseRequest, $organization, $actor, $overrides): PurchaseOrder {
             /** @var PurchaseRequest $lockedPr */
             $lockedPr = PurchaseRequest::forOrganization($organization->id)

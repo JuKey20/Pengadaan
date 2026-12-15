@@ -4,6 +4,7 @@ import {
     Check,
     CheckSquare,
     ChevronsUpDown,
+    CreditCard,
     FileCheck2,
     FileSpreadsheet,
     FileText,
@@ -108,6 +109,11 @@ export function AppSidebar() {
                       title: t('nav.audit_logs'),
                       href: '/audit-logs',
                       icon: ShieldCheck,
+                  },
+                  {
+                      title: t('nav.billing'),
+                      href: '/billing',
+                      icon: CreditCard,
                   },
                   {
                       title: t('nav.org_settings'),

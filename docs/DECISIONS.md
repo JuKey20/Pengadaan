@@ -4,6 +4,13 @@
 
 ---
 
+## ADR-009: Dual Payment Gateway Zero-Dependency (`Http` Client Native + HMAC Webhooks + Sandbox Lokal)
+
+- **Tanggal:** 2026-12-16 | **Status:** Accepted
+- **Konteks:** Tahap 6 membutuhkan pembayaran dual-currency (Midtrans IDR QRIS/VA untuk pasar Indonesia dan Lemon Squeezy USD Card/PayPal untuk pasar global) yang bisa diverifikasi webhook-nya secara aman di produksi sekaligus langsung diuji di lokal tanpa memasang SDK pihak ketiga yang berat atau kadaluarsa.
+- **Keputusan:** Menggunakan Laravel `Http` client native di `BillingGatewayService` untuk Midtrans Snap API dan Lemon Squeezy Checkout API, memverifikasi webhook dengan `hash_equals()` (`SHA-512` untuk Midtrans, `HMAC-SHA256` untuk Lemon Squeezy), serta menyediakan aktivasi mode Sandbox otomatis ketika API key produksi belum dikonfigurasi di `.env`.
+- **Alternatif Ditolak:** Memasang dua SDK PHP eksternal terpisah (`midtrans/midtrans-php` + wrapper pihak ketiga Lemon Squeezy) yang rentan konflik versi PHP 8.4 dan memperbesar permukaan dependency.
+
 ## ADR-008: Async Layout Preloading di `resolve()` + HMR Root Registry untuk Inertia v3 SSR (Menyempurnakan ADR-004)
 
 - **Tanggal:** 2026-12-16 | **Status:** Accepted

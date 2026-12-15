@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureOrganizationSelected;
+use App\Http\Middleware\EnsureWorkspaceWritable;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocaleMiddleware;
@@ -29,6 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'tenant' => EnsureOrganizationSelected::class,
+            'writable' => EnsureWorkspaceWritable::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/midtrans',
+            'webhooks/lemonsqueezy',
         ]);
 
         $middleware->prependToPriorityList(

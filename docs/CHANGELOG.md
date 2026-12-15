@@ -2,6 +2,11 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Feat (Launch & Billing): Selesaikan Tahap 6 (Landing Page Bilingual, Demo 1-Klik, Kuota Read-Only & Dual Payment Gateway)
+
+- Membangun `SubscriptionGuardService` (kuota `max_users`, `max_depts`, `max_pos`/bulan + Mode Read-Only pasca Trial 14 hari), `BillingGatewayService` (Midtrans Snap IDR + Lemon Squeezy USD + HMAC SHA-512/SHA-256 + Sandbox lokal), middleware `EnsureWorkspaceWritable` (`writable`), serta controller `LandingController`, `DemoLoginController`, `BillingController`, dan `BillingWebhookController`.
+- Merancang ulang `welcome.tsx` menjadi Landing Page Bilingual (_Swiss Editorial Ledger + Trust Ledger_), menambahkan `WorkspaceStatusBanner` (Demo Role Switcher + peringatan Read-Only), halaman `/billing`, menu Billing di Sidebar, serta 3 suite Pest (`LandingAndDemoLoginTest`, `QuotaAndReadOnlyTest`, `BillingCheckoutAndWebhookTest`) dan `ADR-009`.
+
 ## [2026-12-16] Fix (UI & SSR): Perbaiki SSR Hydration Blank Screen, Double Root, Recharts & PRD v2.4
 
 - Mengganti `React.lazy()` root layout di `resources/js/app.tsx` dengan Async Layout Preloading di `resolve(name)` + HMR Root Registry (`WeakMap`) + `AppErrorBoundary` untuk menyelesaikan crash hydration mismatch (`ERR-006` / `ADR-008`).

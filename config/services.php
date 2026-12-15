@@ -50,4 +50,19 @@ return [
         'password' => env('SUPERADMIN_PASSWORD', 'Admin12345!'),
     ],
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
+    'lemonsqueezy' => [
+        'api_key' => env('LEMONSQUEEZY_API_KEY'),
+        'store_id' => env('LEMONSQUEEZY_STORE_ID'),
+        'webhook_secret' => env('LEMONSQUEEZY_WEBHOOK_SECRET'),
+        'variant_starter' => env('LEMONSQUEEZY_VARIANT_STARTER'),
+        'variant_growth' => env('LEMONSQUEEZY_VARIANT_GROWTH'),
+        'variant_scale' => env('LEMONSQUEEZY_VARIANT_SCALE'),
+    ],
+
 ];

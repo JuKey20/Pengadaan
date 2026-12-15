@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Billing\Services\SubscriptionGuardService;
 use App\Enums\OrganizationRole;
 use App\Models\Department;
 use App\Models\OrganizationMember;
@@ -82,12 +83,21 @@ class TeamController extends Controller
         ]);
     }
 
-    public function storeInvite(Request $request, TenantContext $tenantContext): RedirectResponse
-    {
+    public function storeInvite(
+        Request $request,
+        TenantContext $tenantContext,
+        SubscriptionGuardService $subscriptionGuard,
+    ): RedirectResponse {
         $organization = $tenantContext->organization();
         $role = $tenantContext->role();
         $actor = $request->user();
         abort_if($organization === null || $role === null || $actor === null || ! $role->canManageOrganization(), 403);
+
+        try {
+            $subscriptionGuard->assertCanAddUser($organization);
+        } catch (\InvalidArgumentException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
 
         $validated = $request->validate([
             'email' => ['required', 'string', 'lowercase', 'email', 'max:150'],

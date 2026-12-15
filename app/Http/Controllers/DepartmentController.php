@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Billing\Services\SubscriptionGuardService;
 use App\Domain\Budget\Services\BudgetGuardService;
 use App\Models\Department;
 use App\Models\User;
@@ -81,11 +82,20 @@ class DepartmentController extends Controller
         ]);
     }
 
-    public function store(Request $request, TenantContext $tenantContext): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        TenantContext $tenantContext,
+        SubscriptionGuardService $subscriptionGuard,
+    ): RedirectResponse {
         $organization = $tenantContext->organization();
         $role = $tenantContext->role();
         abort_if($organization === null || $role === null || ! $role->canManageMasterData(), 403);
+
+        try {
+            $subscriptionGuard->assertCanAddDepartment($organization);
+        } catch (\InvalidArgumentException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
 
         $memberIds = $organization->members()->where('is_active', true)->pluck('user_id')->all();
 

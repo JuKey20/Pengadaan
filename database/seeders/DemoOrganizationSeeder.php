@@ -44,7 +44,6 @@ class DemoOrganizationSeeder extends Seeder
             [
                 'name' => 'Budi Santoso (Owner)',
                 'password' => Hash::make('password'),
-                'email_verified_at' => now(),
                 'locale' => 'id',
             ]
         );
@@ -54,7 +53,6 @@ class DemoOrganizationSeeder extends Seeder
             [
                 'name' => 'Siti Rahayu (Finance)',
                 'password' => Hash::make('password'),
-                'email_verified_at' => now(),
                 'locale' => 'id',
             ]
         );
@@ -64,7 +62,6 @@ class DemoOrganizationSeeder extends Seeder
             [
                 'name' => 'Andi Pratama (Ops Manager)',
                 'password' => Hash::make('password'),
-                'email_verified_at' => now(),
                 'locale' => 'id',
             ]
         );
@@ -74,10 +71,15 @@ class DemoOrganizationSeeder extends Seeder
             [
                 'name' => 'Dewi Lestari (Outlet Staff)',
                 'password' => Hash::make('password'),
-                'email_verified_at' => now(),
                 'locale' => 'id',
             ]
         );
+
+        foreach ([$owner, $finance, $manager, $requester] as $demoUser) {
+            if ($demoUser->email_verified_at === null) {
+                $demoUser->forceFill(['email_verified_at' => now()])->save();
+            }
+        }
 
         $org = Organization::firstOrCreate(
             ['slug' => 'kopi-nusantara-ops'],

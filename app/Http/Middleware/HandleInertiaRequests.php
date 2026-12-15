@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Billing\Services\SubscriptionGuardService;
 use App\Enums\PurchaseRequestStatus;
 use App\Models\ApprovalStep;
 use App\Models\OrganizationMember;
@@ -69,6 +70,13 @@ class HandleInertiaRequests extends Middleware
                 ->count();
         }
 
+        $billingSummary = null;
+        if ($organization !== null) {
+            /** @var SubscriptionGuardService $subscriptionGuard */
+            $subscriptionGuard = app(SubscriptionGuardService::class);
+            $billingSummary = $subscriptionGuard->summarize($organization);
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name', 'Pengadaan'),
@@ -91,16 +99,19 @@ class HandleInertiaRequests extends Middleware
                 'budget_enforcement_mode' => $organization->budget_mode,
                 'invoice_tolerance_percent' => (float) $organization->tol_pct,
                 'is_demo' => $organization->is_demo,
+                'is_read_only' => $billingSummary['is_read_only'],
+                'plan_code' => $billingSummary['plan_code'],
+                'plan_name' => $billingSummary['plan_name'],
+                'subscription_status' => $billingSummary['status'],
                 'trial_ends_at' => $organization->trial_end?->toIso8601String(),
-                'trial_days_left' => $organization->trial_end && $organization->trial_end->isFuture()
-                    ? (int) ceil(now()->diffInHours($organization->trial_end) / 24)
-                    : 0,
+                'trial_days_left' => $billingSummary['trial_days_left'],
                 'role' => $membership?->role->value,
                 'pending_approvals_count' => $pendingApprovalsCount,
                 'permissions' => [
                     'can_manage_master_data' => $membership?->role->canManageMasterData() ?? false,
                     'can_manage_approval_rules' => $membership?->role->canManageApprovalRules() ?? false,
                     'can_manage_organization' => $membership?->role->canManageOrganization() ?? false,
+                    'can_manage_billing' => $membership?->role->canManageBilling() ?? false,
                     'can_approve' => $membership?->role->canApprove() ?? false,
                     'can_manage_finance' => $membership?->role->canManageFinance() ?? false,
                 ],
