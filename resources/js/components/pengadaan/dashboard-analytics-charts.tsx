@@ -124,10 +124,11 @@ export default function DashboardAnalyticsCharts({
                                             );
                                         }}
                                         contentStyle={{
-                                            borderRadius: '8px',
+                                            borderRadius: '10px',
                                             border: '1px solid var(--border)',
                                             backgroundColor: 'var(--card)',
                                             color: 'var(--card-foreground)',
+                                            boxShadow: 'var(--shadow-raised)',
                                             fontSize: '12px',
                                         }}
                                     />
@@ -137,13 +138,13 @@ export default function DashboardAnalyticsCharts({
                                     <Bar
                                         dataKey="committed"
                                         name={t('budgets.committed')}
-                                        fill="#64748b"
+                                        fill="var(--chart-2)"
                                         radius={[4, 4, 0, 0]}
                                     />
                                     <Bar
                                         dataKey="spent"
                                         name={t('budgets.spent')}
-                                        fill="#059669"
+                                        fill="var(--chart-1)"
                                         radius={[4, 4, 0, 0]}
                                     />
                                 </BarChart>
@@ -217,17 +218,18 @@ export default function DashboardAnalyticsCharts({
                                             );
                                         }}
                                         contentStyle={{
-                                            borderRadius: '8px',
+                                            borderRadius: '10px',
                                             border: '1px solid var(--border)',
                                             backgroundColor: 'var(--card)',
                                             color: 'var(--card-foreground)',
+                                            boxShadow: 'var(--shadow-raised)',
                                             fontSize: '12px',
                                         }}
                                     />
                                     <Bar
                                         dataKey="total_spend"
                                         name={t('budgets.spent')}
-                                        fill="#0f172a"
+                                        fill="var(--chart-3)"
                                         radius={[0, 4, 4, 0]}
                                     />
                                 </BarChart>

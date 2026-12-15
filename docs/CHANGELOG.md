@@ -2,6 +2,12 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Style (Tema & UI): Rombak DESIGN.md v2.0 (Warm Editorial Ledger), Tipografi Tri-Stack, Sidebar Terkelompok & Playground Interaktif
+
+- Merombak `DESIGN.md` ke **v2.0 (_Warm Editorial Ledger_)** beserta `.agents/rules/ui-swiss-ledger.md` dan `ADR-010`: mengganti palet biru-slate dingin dengan kanvas kertas hangat (`#FAF8F4` Light / `#111315` Dark), aksen Deep Botanical Pine (`#0F6B54` / `#22B892`) + Warm Amber (`#B45309` / `#F59E0B`), sidebar hijau-arang `#141D1B`, serta tipografi tri-stack self-hosted via Bunny Fonts (`Newsreader` + `Plus Jakarta Sans` + `JetBrains Mono`) di `vite.config.ts`.
+- Menambahkan token gerak & tactile craft (`emil-design-eng` + `modern-web-guidance/motion` & `dark-mode`) di `resources/css/app.css`, `resources/views/app.blade.php` (`<meta name="color-scheme">`), `button.tsx` (`active:scale-[0.97]`), `card.tsx`, `dialog.tsx`, `status-badge.tsx`, `budget-progress-bar.tsx`, `page-header.tsx`, serta komponen `ThemeToggle` SSR-safe.
+- Mengelompokkan 15 menu `AppSidebar` & `NavMain` ke 4 grup operasional dengan badge angka pending, membangun ulang `welcome.tsx` (tanpa eyebrow pill, _Live Ledger Playground_ interaktif Guardrail Anggaran + 3-Way Match, matriks perbandingan, garis waktu bernomor editorial `01`–`04`, paket asimetris), serta meningkatkan hierarki `dashboard.tsx`, `dashboard-analytics-charts.tsx`, `billing/index.tsx`, dan `auth-simple-layout.tsx`.
+
 ## [2026-12-16] Feat (Launch & Billing): Selesaikan Tahap 6 (Landing Page Bilingual, Demo 1-Klik, Kuota Read-Only & Dual Payment Gateway)
 
 - Membangun `SubscriptionGuardService` (kuota `max_users`, `max_depts`, `max_pos`/bulan + Mode Read-Only pasca Trial 14 hari), `BillingGatewayService` (Midtrans Snap IDR + Lemon Squeezy USD + HMAC SHA-512/SHA-256 + Sandbox lokal), middleware `EnsureWorkspaceWritable` (`writable`), serta controller `LandingController`, `DemoLoginController`, `BillingController`, dan `BillingWebhookController`.

@@ -26,38 +26,49 @@ export function BudgetProgressBar({
               : 'bg-primary';
 
     return (
-        <div className="space-y-1.5 rounded-md border bg-muted/40 p-3">
-            <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">
+        <div className="space-y-2 rounded-lg border border-border bg-muted/45 p-3.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-medium text-foreground">
                     {label ?? t('departments.active_budget')}
                 </span>
                 <span
                     className={cn(
-                        'font-medium tabular-nums',
-                        utilizationPercent >= 100 && 'text-destructive',
+                        'shrink-0 font-mono text-xs font-semibold tabular-nums',
+                        utilizationPercent >= 100
+                            ? 'text-destructive'
+                            : utilizationPercent >= 80
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-primary',
                     )}
                 >
                     {utilizationPercent}%
                 </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-border/80">
                 <div
-                    className={cn('h-full transition-all', barColor)}
+                    className={cn(
+                        'h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)]',
+                        barColor,
+                    )}
                     style={{
                         width: `${Math.min(100, Math.max(0, utilizationPercent))}%`,
                     }}
                 />
             </div>
-            <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
                 <span
                     className={cn(
                         available < 0 && 'font-medium text-destructive',
                     )}
                 >
                     {t('budgets.available')}:{' '}
-                    {formatCurrency(available, currency)}
+                    <strong className="font-medium text-foreground">
+                        {formatCurrency(available, currency)}
+                    </strong>
                 </span>
-                <span>{formatCurrency(allocated, currency)}</span>
+                <span className="text-[11px]">
+                    {formatCurrency(allocated, currency)}
+                </span>
             </div>
         </div>
     );

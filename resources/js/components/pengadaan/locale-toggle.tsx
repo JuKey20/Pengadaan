@@ -17,16 +17,22 @@ export function LocaleToggle({
     return (
         <div
             className={cn(
-                'flex items-center justify-between gap-1 rounded-md border p-1',
+                'flex items-center justify-between gap-1 rounded-lg border border-border bg-card p-0.5',
+                !compact && 'p-1',
                 className,
             )}
         >
-            <span className="flex items-center gap-1.5 px-1.5 text-xs opacity-80">
-                <Globe className="size-3.5" aria-hidden="true" />
+            <span
+                className={cn(
+                    'items-center gap-1.5 px-1.5 text-xs opacity-80',
+                    compact ? 'hidden sm:flex' : 'flex',
+                )}
+            >
+                <Globe className="size-3.5 shrink-0" aria-hidden="true" />
                 {!compact && <span>{t('common.language')}</span>}
             </span>
             <div
-                className="flex gap-1"
+                className="flex gap-0.5"
                 role="group"
                 aria-label={t('common.language')}
             >
@@ -34,7 +40,7 @@ export function LocaleToggle({
                     type="button"
                     size="sm"
                     variant={locale === 'id' ? 'default' : 'ghost'}
-                    className="h-6 px-2 text-xs"
+                    className="h-7 px-2 text-xs"
                     aria-pressed={locale === 'id'}
                     onClick={() => switchLocale('id')}
                 >
@@ -44,7 +50,7 @@ export function LocaleToggle({
                     type="button"
                     size="sm"
                     variant={locale === 'en' ? 'default' : 'ghost'}
-                    className="h-6 px-2 text-xs"
+                    className="h-7 px-2 text-xs"
                     aria-pressed={locale === 'en'}
                     onClick={() => switchLocale('en')}
                 >

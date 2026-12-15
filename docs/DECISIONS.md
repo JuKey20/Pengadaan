@@ -4,6 +4,13 @@
 
 ---
 
+## ADR-010: Refaktor Sistem Desain `DESIGN.md` v2.0 (_Warm Editorial Ledger_ + Tri-Stack Self-Hosted Fonts + Tactile Craft)
+
+- **Tanggal:** 2026-12-16 | **Status:** Accepted _(menyempurnakan ADR-002)_
+- **Konteks:** Tampilan v1.0 memakai palet dingin (`#0B1120` slate biru + flat emerald) dan satu font (`Instrument Sans`), dengan sidebar 15 tautan datar, eyebrow pill di atas H1, serta pratinjau landing statis sehingga terasa kaku seperti template AI generik.
+- **Keputusan:** Meningkatkan identitas visual ke **Warm Editorial Ledger v2.0** (`#FAF8F4` Light / `#111315` Dark + Deep Botanical Pine `#0F6B54` / `#22B892` + Warm Amber `#B45309` / `#F59E0B` + Sidebar `#141D1B`), memuat tri-stack font self-hosted via `laravel-vite-plugin/fonts` (`Newsreader` display + `Plus Jakarta Sans` UI + `JetBrains Mono` ledger), menerapkan tactile press (`active:scale-[0.97]`), hover device guard `@media (hover: hover) and (pointer: fine)`, opt-in `@media (prefers-reduced-motion: no-preference)`, `<meta name="color-scheme" content="light dark">`, sidebar 4 grup, serta _Live Ledger Playground_ interaktif di Landing Page.
+- **Alternatif Ditolak:** Memasang pustaka animasi JS berat (Framer Motion/GSAP) pada landing/workspace sederhana atau memuat font dari CDN eksternal saat runtime (menambah dependensi jaringan & risiko privasi).
+
 ## ADR-009: Dual Payment Gateway Zero-Dependency (`Http` Client Native + HMAC Webhooks + Sandbox Lokal)
 
 - **Tanggal:** 2026-12-16 | **Status:** Accepted

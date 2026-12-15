@@ -8,7 +8,8 @@ function getInitial(name: string): string {
 
 export function useInitials(): GetInitialsFn {
     return useCallback((fullName: string): string => {
-        const names = fullName.trim().split(/\s+/u).filter(Boolean);
+        const cleaned = fullName.replace(/\([^)]*\)/g, ' ').trim();
+        const names = cleaned.split(/\s+/u).filter(Boolean);
 
         if (names.length === 0) {
             return '';

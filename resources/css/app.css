@@ -8,10 +8,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    --font-display:
+        'Newsreader', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-mono:
+        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -61,76 +66,112 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Trust Ledger — 60% Alabaster (#F8FAFC) / 30% Deep Navy (#0F172A) / 10% Crisp Emerald (#059669) */
+/* Warm Editorial Ledger v2.0 — Light Mode (Warm Ivory Paper) */
 :root {
-    --background: #f8fafc;
-    --foreground: #0f172a;
+    color-scheme: light dark;
+
+    --background: #faf8f4;
+    --foreground: #17191c;
     --card: #ffffff;
-    --card-foreground: #0f172a;
+    --card-foreground: #17191c;
     --popover: #ffffff;
-    --popover-foreground: #0f172a;
-    --primary: #059669;
+    --popover-foreground: #17191c;
+    --primary: #0f6b54;
     --primary-foreground: #ffffff;
-    --secondary: #e2e8f0;
-    --secondary-foreground: #0f172a;
-    --muted: #f1f5f9;
-    --muted-foreground: #475569;
-    --accent: #ecfdf5;
-    --accent-foreground: #065f46;
-    --destructive: #dc2626;
+    --secondary: #f2efe8;
+    --secondary-foreground: #1c2220;
+    --muted: #f2efe8;
+    --muted-foreground: #57534e;
+    --accent: #e7f3ee;
+    --accent-foreground: #0d5442;
+    --destructive: #c81e1e;
     --destructive-foreground: #ffffff;
-    --border: #e2e8f0;
-    --input: #cbd5e1;
-    --ring: #059669;
-    --chart-1: #059669;
-    --chart-2: #0f172a;
-    --chart-3: #d97706;
-    --chart-4: #2563eb;
-    --chart-5: #dc2626;
-    --radius: 0.5rem;
-    --sidebar: #0f172a;
-    --sidebar-foreground: #f1f5f9;
-    --sidebar-primary: #10b981;
-    --sidebar-primary-foreground: #052e16;
-    --sidebar-accent: #1e293b;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #1e293b;
-    --sidebar-ring: #10b981;
+    --border: #e6e0d6;
+    --input: #dcd5c9;
+    --ring: #0f6b54;
+
+    /* Semantic & Chart Tokens */
+    --amber-accent: #b45309;
+    --amber-soft: #fef3c7;
+    --chart-1: #0f6b54;
+    --chart-2: #d97706;
+    --chart-3: #2c3532;
+    --chart-4: #1d4ed8;
+    --chart-5: #c81e1e;
+
+    /* Geometry & Elevation */
+    --radius: 0.625rem;
+    --shadow-card:
+        0 1px 2px rgba(23, 25, 28, 0.04), 0 4px 12px -2px rgba(23, 25, 28, 0.04);
+    --shadow-raised:
+        0 2px 6px rgba(23, 25, 28, 0.06), 0 14px 30px -8px rgba(23, 25, 28, 0.1);
+
+    /* Emil Kowalski Motion Curves */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Structural Deep Forest-Charcoal Sidebar */
+    --sidebar: #141d1b;
+    --sidebar-foreground: #efece6;
+    --sidebar-primary: #22b892;
+    --sidebar-primary-foreground: #062019;
+    --sidebar-accent: #202d2a;
+    --sidebar-accent-foreground: #faf8f4;
+    --sidebar-border: #243330;
+    --sidebar-ring: #22b892;
+
+    accent-color: var(--primary);
 }
 
+/* Warm Editorial Ledger v2.0 — Dark Mode (Warm Obsidian Ink) */
 .dark {
-    --background: #0b1120;
-    --foreground: #f8fafc;
-    --card: #111827;
-    --card-foreground: #f8fafc;
-    --popover: #111827;
-    --popover-foreground: #f8fafc;
-    --primary: #10b981;
-    --primary-foreground: #052e16;
-    --secondary: #1e293b;
-    --secondary-foreground: #f8fafc;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --accent: #064e3b;
-    --accent-foreground: #d1fae5;
+    color-scheme: dark;
+
+    --background: #111315;
+    --foreground: #f4f2ed;
+    --card: #181b1e;
+    --card-foreground: #f4f2ed;
+    --popover: #1c2024;
+    --popover-foreground: #f4f2ed;
+    --primary: #22b892;
+    --primary-foreground: #062019;
+    --secondary: #22272b;
+    --secondary-foreground: #f4f2ed;
+    --muted: #1e2226;
+    --muted-foreground: #a39e95;
+    --accent: #182b26;
+    --accent-foreground: #8be7cf;
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
-    --border: #1e293b;
-    --input: #334155;
-    --ring: #10b981;
-    --chart-1: #10b981;
-    --chart-2: #38bdf8;
-    --chart-3: #f59e0b;
-    --chart-4: #818cf8;
+    --border: #2a2f34;
+    --input: #343a40;
+    --ring: #22b892;
+
+    --amber-accent: #f59e0b;
+    --amber-soft: #2e2212;
+    --chart-1: #22b892;
+    --chart-2: #f59e0b;
+    --chart-3: #94a3b8;
+    --chart-4: #60a5fa;
     --chart-5: #f87171;
-    --sidebar: #090e1a;
-    --sidebar-foreground: #f1f5f9;
-    --sidebar-primary: #10b981;
-    --sidebar-primary-foreground: #052e16;
-    --sidebar-accent: #1e293b;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #1e293b;
-    --sidebar-ring: #10b981;
+
+    --shadow-card:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-raised:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 12px 32px -6px rgba(0, 0, 0, 0.45);
+
+    --sidebar: #0c100f;
+    --sidebar-foreground: #efece6;
+    --sidebar-primary: #22b892;
+    --sidebar-primary-foreground: #062019;
+    --sidebar-accent: #192220;
+    --sidebar-accent-foreground: #faf8f4;
+    --sidebar-border: #1e2725;
+    --sidebar-ring: #22b892;
+
+    accent-color: var(--primary);
 }
 
 @layer base {
@@ -138,11 +179,96 @@
         @apply border-border outline-ring/50;
     }
 
-    body {
-        @apply bg-background text-foreground antialiased;
+    html {
+        scroll-behavior: smooth;
     }
 
-    table {
-        font-variant-numeric: tabular-nums;
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
+    }
+}
+
+/* Tactile Craft Utilities (Emil Design Eng + Modern Web Guidance) */
+.font-display {
+    font-family: var(--font-display);
+}
+
+.shadow-card {
+    box-shadow: var(--shadow-card);
+}
+
+.shadow-raised {
+    box-shadow: var(--shadow-raised);
+}
+
+.card-interactive {
+    transition:
+        transform 180ms var(--ease-out),
+        border-color 180ms var(--ease-out),
+        box-shadow 200ms var(--ease-out),
+        background-color 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card-interactive:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-raised);
+    }
+}
+
+.card-interactive:active {
+    transform: scale(0.99);
+}
+
+/* Subtle editorial paper grain dot grid for Hero/Auth backdrops */
+.ledger-grid-bg {
+    background-image: radial-gradient(
+        color-mix(in oklab, var(--foreground) 9%, transparent) 1px,
+        transparent 1px
+    );
+    background-size: 24px 24px;
+}
+
+/* Opt-in compositor-only entrance animation (modern-web-guidance/motion) */
+@keyframes ledger-enter {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.animate-enter {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: ledger-enter 420ms var(--ease-out) both;
+        animation-delay: var(--enter-delay, 0ms);
+    }
+}
+
+/* Subtle live pulse dot (opt-in motion) */
+@keyframes ledger-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.88);
+    }
+}
+
+.animate-ledger-dot {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: ledger-pulse 2.4s ease-in-out infinite;
     }
 }

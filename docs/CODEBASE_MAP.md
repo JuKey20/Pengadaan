@@ -65,6 +65,7 @@
 | `BudgetProgressBar`        | Bilah progres utilisasi anggaran dengan warna semantik                                                            |
 | `StatusBadge`              | Badge warna & label status PR/PO/Invoice terpusat                                                                 |
 | `LocaleToggle`             | Pengalih bahasa ID/EN terpusat                                                                                    |
+| `ThemeToggle`              | Pengalih tema Light (_Warm Ivory Paper_) / Dark (_Warm Obsidian Ink_) SSR-safe                                    |
 | `EmptyState`               | Tampilan data kosong seragam                                                                                      |
 | `OptimizedImage`           | Pembungkus `<img>` wajib `width`/`height`/`alt` (anti-CLS, `loading="lazy"` default, `priority` khusus LCP)       |
 | `DashboardAnalyticsCharts` | Grafik interaktif Recharts (Tren Belanja 6 Bulan & Top 5 Vendor) dimuat secara `React.lazy()` khusus `/dashboard` |

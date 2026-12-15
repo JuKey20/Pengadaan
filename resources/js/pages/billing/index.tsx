@@ -89,18 +89,18 @@ function QuotaMeter({
               : 'bg-primary';
 
     return (
-        <div className="space-y-2 rounded-md border border-border bg-muted/30 p-4">
+        <div className="space-y-2 rounded-lg border border-border bg-muted/45 p-4">
             <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-muted-foreground">
                     {label}
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className="font-mono font-semibold tabular-nums">
                     {used} / {isUnlimited ? unlimitedLabel : limit}
                 </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-border/80">
                 <div
-                    className={`h-full transition-all ${barColor}`}
+                    className={`h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)] ${barColor}`}
                     style={{ width: `${pct}%` }}
                 />
             </div>
@@ -282,8 +282,8 @@ export default function BillingIndex({
                                 key={plan.code}
                                 className={
                                     isGrowth
-                                        ? 'flex flex-col border-primary'
-                                        : 'flex flex-col'
+                                        ? 'card-interactive shadow-raised flex flex-col border-t-[3px] border-primary/45 border-t-primary'
+                                        : 'card-interactive flex flex-col'
                                 }
                             >
                                 <CardHeader>
@@ -298,7 +298,7 @@ export default function BillingIndex({
                                         )}
                                     </div>
                                     <div className="pt-2">
-                                        <span className="text-3xl font-bold tracking-tight tabular-nums">
+                                        <span className="font-display text-4xl font-medium tracking-tight tabular-nums">
                                             {formatCurrency(price, currency)}
                                         </span>
                                         <span className="ml-1 text-xs text-muted-foreground">
