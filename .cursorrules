@@ -33,4 +33,4 @@ When generating a Git commit message (including via the Source Control "Generate
 - Build (Vite): Sesuaikan konfigurasi build produksi
 
 ## Other Project Standards
-Follow `AGENTS.md`, `DESIGN.md`, `docs/CODEBASE_MAP.md`, `docs/ERROR_LOG.md`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `.agents/rules/commit-convention.md`, `.agents/rules/ui-swiss-ledger.md`, and `.agents/rules/engineering-standards.md` for all skill governance, pre-flight/post-flight memory updates, database (<= 12 chars), anti-N+1, secure media upload, lazy loading, selective import, and anti-AI-slop UI standards.
+Follow `AGENTS.md`, `DESIGN.md`, `docs/CODEBASE_MAP.md`, `docs/ERROR_LOG.md`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `.agents/rules/commit-convention.md`, `.agents/rules/ui-swiss-ledger.md`, and `.agents/rules/engineering-standards.md` for all skill governance, pre-flight/post-flight memory updates, 6-pillar full re-verification after every change (including `build:ssr` and real browser 0-error check), database (<= 12 chars), anti-N+1, secure media upload, SSR-safe lazy loading, selective import, and anti-AI-slop UI standards.

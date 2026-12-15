@@ -17,6 +17,15 @@
 
 ---
 
+## ERR-006 — [Frontend/SSR/Hydration] Blank Screen akibat `React.lazy()` pada Root Layout SSR + Recharts `width(0) height(0)`
+
+- **Tanggal:** 2026-12-16
+- **Gejala / Pesan Error:** `Hydration failed because the server rendered HTML didn't match the client` (`<Suspense>` vs `<div aria-busy="true">`), `Uncaught NotFoundError: Failed to execute 'removeChild' / 'insertBefore' on 'Node'`, `You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before`, dan `The width(0) and height(0) of chart should be greater than 0`.
+- **Akar Masalah:** `config/inertia.php` mengaktifkan SSR (`'ssr.enabled' => true`) dan `@inertiajs/vite` memakai `renderToString()` sinkron. Membungkus root layout (`AppLayout`, `AuthLayout`, `SettingsLayout`) dengan `React.lazy()` + `<Suspense>` di `resources/js/app.tsx` membuat SSR merender fallback `<div aria-busy="true">`, sehingga `hydrateRoot` di client mismatch dan menghancurkan pohon DOM. Selain itu, `ResponsiveContainer` Recharts v3 tanpa `height={288}` + `minWidth={0}` + `initialDimension` memicu warning dimensi `0`.
+- **Pola Terlarang (Banned Pattern):** Membungkus root layout Inertia v3 dengan `React.lazy()` + `<Suspense>` saat SSR aktif; memanggil `createRoot`/`hydrateRoot` ulang tanpa root registry saat Vite HMR; memakai `<ResponsiveContainer width="100%" height="100%">` tanpa tinggi eksplisit / `initialDimension`; melewatkan uji browser nyata & `npm.cmd run build:ssr`.
+- **Solusi / Pola Baku (Preferred Pattern):** Lakukan **Async Layout Preloading di dalam `resolve(name)`** pada `resources/js/app.tsx` (sebelum `renderToString` & `hydrateRoot`), simpan `Root` pada `WeakMap` global (`Symbol.for('pengadaan.react.roots')`), bungkus pohon aplikasi dengan `AppErrorBoundary`, tunda sinkronisasi tema `Toaster` sampai client mount, gunakan `Date.UTC` untuk default tanggal bulan, dan pasang `height={288}` + `minWidth={0}` + `initialDimension` pada `ResponsiveContainer`.
+- **Guardrail / Test:** Verifikasi 6-Pilar Wajib di PRD v2.4 (`npm.cmd run build:ssr` + uji browser nyata `0` console error / `0` hydration mismatch).
+
 ## ERR-005 — [Tenant/Routing] `SubstituteBindings` Berjalan Sebelum Middleware `tenant`
 
 - **Tanggal:** 2026-12-16

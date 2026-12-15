@@ -65,10 +65,11 @@
 | `EmptyState`               | Tampilan data kosong seragam                                                                                      |
 | `OptimizedImage`           | Pembungkus `<img>` wajib `width`/`height`/`alt` (anti-CLS, `loading="lazy"` default, `priority` khusus LCP)       |
 | `DashboardAnalyticsCharts` | Grafik interaktif Recharts (Tren Belanja 6 Bulan & Top 5 Vendor) dimuat secara `React.lazy()` khusus `/dashboard` |
+| `AppErrorBoundary`         | React Error Boundary akar aplikasi dengan layar pemulihan ramah pengguna & tombol muat ulang                      |
 
 ## 5. Frontend — Utilities, Hooks & Entry (`resources/js/`)
 
-- **Entry & Lazy Layouts:** `resources/js/app.tsx` (`LazyAppLayout`, `LazyAuthLayout`, `LazySettingsLayout`).
+- **Entry & SSR-Safe Layouts:** `resources/js/app.tsx` (Async Layout Preloading di `resolve()`, HMR Root Registry `WeakMap`, `AppErrorBoundary`).
 - **Utilities:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/utils.ts` (`cn`).
 - **Hooks:** `use-translation.ts`, `use-appearance.tsx`, `use-flash-toast.ts`, `use-mobile.tsx`, `use-current-url.ts`, `use-clipboard.ts`, `use-initials.tsx`, `use-two-factor-auth.ts`.
 - **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `onboarding/organization`, `purchase-requests/index|form|show`, `purchase-orders/index|show`, `goods-receipts/index`, `invoices/index|show`, `audit-logs/index`, `reports/export`, `approvals/index`, `public/magic-approval`, `public/vendor-po`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.

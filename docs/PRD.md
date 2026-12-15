@@ -1,16 +1,16 @@
-# Dokumen Kebutuhan Produk (PRD v2.3) — Pengadaan
+# Dokumen Kebutuhan Produk (PRD v2.4) — Pengadaan
 
-| Informasi Produk           | Keterangan                                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Nama Aplikasi**          | **Pengadaan** _(Folder proyek: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                                              |
-| **Versi Dokumen**          | v2.3 — Edisi Lengkap _(Tata Kelola Skill AI, Media Aman, Lazy Loading 4-Lapis, Quality Gate 95–99+ & Memori Rekayasa Anti-Duplikasi)_ |
-| **Jenis Produk**           | B2B SaaS — Aplikasi Kontrol Pengadaan & Persetujuan Belanja Perusahaan                                                                |
-| **Target Pasar**           | Bilingual (**Bahasa Indonesia & English**); mulai dari Indonesia, siap pasar Global (USD)                                             |
-| **Target Pengguna**        | Bisnis berkembang & multi-cabang (15–150 staf: F&B multi-outlet, klinik, startup, distributor/trading, agensi)                        |
-| **Cara Mendapat Customer** | 100% Online / Daftar Mandiri (_Self-Serve_) dengan **Demo Instan 1-Klik** & **Uji Coba 14 Hari**                                      |
-| **Teknologi Utama**        | **Laravel 13 (PHP 8.4+)**, Inertia v3, React 19 (TypeScript), Tailwind CSS v4, shadcn/ui, MySQL 8 / MariaDB, Redis                    |
-| **Tema Warna Resmi**       | **Trust Ledger** — 60% Alabaster `#F8FAFC` / 30% Deep Navy `#0F172A` / 10% Crisp Emerald `#059669`                                    |
-| **Gaya Visual (Surface)**  | **Swiss Editorial Ledger** — Crisp Flat, garis presisi `1px`, angka sejajar (_tabular-nums_), 0% AI Slop                              |
+| Informasi Produk           | Keterangan                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nama Aplikasi**          | **Pengadaan** _(Folder proyek: `D:\Yah gtu deh\web\Bussines\pengadaan`)_                                                                          |
+| **Versi Dokumen**          | v2.4 — Edisi Lengkap _(Tata Kelola Skill AI, Media Aman, Lazy Loading SSR-Safe, Quality Gate 95–99+, Memori Rekayasa & Verifikasi 6-Pilar Wajib)_ |
+| **Jenis Produk**           | B2B SaaS — Aplikasi Kontrol Pengadaan & Persetujuan Belanja Perusahaan                                                                            |
+| **Target Pasar**           | Bilingual (**Bahasa Indonesia & English**); mulai dari Indonesia, siap pasar Global (USD)                                                         |
+| **Target Pengguna**        | Bisnis berkembang & multi-cabang (15–150 staf: F&B multi-outlet, klinik, startup, distributor/trading, agensi)                                    |
+| **Cara Mendapat Customer** | 100% Online / Daftar Mandiri (_Self-Serve_) dengan **Demo Instan 1-Klik** & **Uji Coba 14 Hari**                                                  |
+| **Teknologi Utama**        | **Laravel 13 (PHP 8.4+)**, Inertia v3, React 19 (TypeScript), Tailwind CSS v4, shadcn/ui, MySQL 8 / MariaDB, Redis                                |
+| **Tema Warna Resmi**       | **Trust Ledger** — 60% Alabaster `#F8FAFC` / 30% Deep Navy `#0F172A` / 10% Crisp Emerald `#059669`                                                |
+| **Gaya Visual (Surface)**  | **Swiss Editorial Ledger** — Crisp Flat, garis presisi `1px`, angka sejajar (_tabular-nums_), 0% AI Slop                                          |
 
 ---
 
@@ -321,7 +321,7 @@ Seluruh fitur yang menerima unggahan gambar atau dokumen (Logo Perusahaan F-04, 
 ### 7.7 Standar Performa, Lazy Loading 4-Lapis, Import Selektif & Quality Gate (95–99+)
 
 1. **Lazy Loading 4 Lapis (Frontend):**
-    - **Lapis 1 — Page & Layout Splitting:** Pertahankan Inertia v3 page-level code splitting (dilarang `{ eager: true }`) dan gunakan **Lazy Layout Wrappers** (`React.lazy` + `Suspense`) di `resources/js/app.tsx` agar halaman publik (`welcome`, `onboarding/*`, `public/*`) tidak mengunduh kode sidebar/dashboard.
+    - **Lapis 1 — Page & Layout Splitting (SSR-Safe):** Pertahankan Inertia v3 page-level code splitting (dilarang `{ eager: true }`) dan gunakan **Async Layout Preloading di dalam `resolve()`** pada `resources/js/app.tsx` (dilarang membungkus root layout dengan `React.lazy()` + `<Suspense>` saat Inertia SSR aktif, karena `renderToString` sinkron akan memicu hydration mismatch). Halaman publik (`welcome`, `onboarding/*`, `public/*`) tetap 0 KB kode sidebar/dashboard.
     - **Lapis 2 — Component Splitting:** Komponen berat/kondisional (pratinjau dokumen/PDF, grafik analitik, dialog kompleks) wajib memakai `React.lazy()` + `<Suspense>`.
     - **Lapis 3 — Data Splitting:** Data non-kritis di dasbor dan tabel berat memakai `Inertia::defer()` serta _partial reloads_. _(Catatan: di backend Eloquent tetap berlaku **anti lazy-loading** melalui `Model::shouldBeStrict()` untuk mencegah N+1 Query.)_
     - **Lapis 4 — Media & Rendering:**
@@ -349,6 +349,17 @@ Agar setiap developer maupun AI agent tidak pernah membangun fitur/helper duplik
 | **`docs/DECISIONS.md`**    | Catatan Keputusan Arsitektur / ADR ringkas (`ADR-XXX`) yang merekam _mengapa_ keputusan teknis besar diambil dan alternatif yang ditolak                    | **Pre-Flight:** dibaca sebelum mengusulkan perubahan arsitektur. **Post-Flight:** tambah `ADR-XXX` baru saat mengambil keputusan arsitektur besar                |
 
 - **Penegakan Otomatis (Non-Blocking):** `.githooks/pre-commit` (`scripts/check-docs-sync.php` + `App\Support\DocsSyncAdvisor`) memeriksa perubahan yang di-stage dan menampilkan peringatan ramah bila file kode (`app/`, `database/`, `routes/`, `resources/js/`) berubah tanpa pembaruan `docs/CHANGELOG.md` atau penambahan komponen baru tanpa pembaruan `docs/CODEBASE_MAP.md`, tanpa memblokir commit darurat (`exit 0`).
+
+### 7.9 Standar Wajib Cek Ulang & Verifikasi Menyeluruh Pasca-Perubahan (6-Pilar Quality Gate)
+
+**Aturan Mutlak:** Ketika sudah selesai melakukan perubahan kode, fitur, refactor, konfigurasi, atau perbaikan bug apa pun, setiap AI agent maupun developer **WAJIB selalu melakukan cek ulang dan verifikasi ulang secara keseluruhan** sebelum melaporkan tugas selesai atau melanjutkan ke tahap berikutnya. Tidak cukup hanya lulus unit test atau build client; seluruh **6 Pilar Verifikasi Wajib** berikut harus dipastikan bersih 100%:
+
+1. **Pilar 1 — Format Kode Backend:** `composer lint` (Laravel Pint lulus 100%).
+2. **Pilar 2 — Analisis Statis & Pengujian Backend:** `composer test` (Pint check + **Larastan Level 7 `0` error** + **Pest 5 100% lulus** termasuk penjaga skema ≤ 12 karakter, isolasi multi-tenant, dan regression test).
+3. **Pilar 3 — Format, Lint & Tipe Frontend:** `npm.cmd run check` (`vp check` `0` warning & `0` lint error) serta `npm.cmd run types:check` (`tsc --noEmit` `0` error).
+4. **Pilar 4 — Build Produksi Client DAN SSR:** `npm.cmd run build:ssr` (memastikan kompilasi bundle Client maupun SSR bersih, serta memverifikasi chunk halaman publik tidak membengkak oleh layout dashboard atau library grafik berat).
+5. **Pilar 5 — Verifikasi Runtime Browser Nyata (Zero Console / Hydration Error):** Membuka halaman utama dan seluruh halaman yang terdampak di browser nyata, memastikan tampilan muncul utuh (**`0` blank screen**, **`0` console errors**, **`0` React hydration mismatch**, **`0` warning dimensi grafik**, serta bebas horizontal overflow pada desktop dan mobile `375px`).
+6. **Pilar 6 — Post-Flight Memori Rekayasa:** Memastikan `docs/CHANGELOG.md`, `docs/CODEBASE_MAP.md`, `docs/ERROR_LOG.md` (bila ada bug/error baru), dan `docs/DECISIONS.md` (bila ada keputusan arsitektur baru) sudah diperbarui.
 
 ---
 

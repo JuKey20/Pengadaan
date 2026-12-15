@@ -76,8 +76,13 @@ export default function DashboardAnalyticsCharts({
                     {!hasMonthlySpend ? (
                         <EmptyState message={t('dashboard.empty_chart_data')} />
                     ) : (
-                        <div className="h-72 w-full">
-                            <ResponsiveContainer width="100%" height="100%">
+                        <div className="h-72 w-full min-w-0">
+                            <ResponsiveContainer
+                                width="100%"
+                                height={288}
+                                minWidth={0}
+                                initialDimension={{ width: 520, height: 288 }}
+                            >
                                 <BarChart
                                     data={monthlySpend}
                                     margin={{
@@ -161,8 +166,13 @@ export default function DashboardAnalyticsCharts({
                     {topVendors.length === 0 ? (
                         <EmptyState message={t('dashboard.empty_chart_data')} />
                     ) : (
-                        <div className="h-72 w-full">
-                            <ResponsiveContainer width="100%" height="100%">
+                        <div className="h-72 w-full min-w-0">
+                            <ResponsiveContainer
+                                width="100%"
+                                height={288}
+                                minWidth={0}
+                                initialDimension={{ width: 420, height: 288 }}
+                            >
                                 <BarChart
                                     data={topVendors}
                                     layout="vertical"

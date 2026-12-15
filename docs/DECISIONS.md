@@ -4,6 +4,13 @@
 
 ---
 
+## ADR-008: Async Layout Preloading di `resolve()` + HMR Root Registry untuk Inertia v3 SSR (Menyempurnakan ADR-004)
+
+- **Tanggal:** 2026-12-16 | **Status:** Accepted
+- **Konteks:** `ADR-004` sebelumnya membungkus layout dengan `React.lazy()` + `<Suspense>` di `resources/js/app.tsx`, namun karena `config/inertia.php` mengaktifkan SSR (`@inertiajs/vite` + `renderToString` sinkron), `React.lazy()` pada root layout menyebabkan hydration mismatch fatal dan blank screen (`ERR-006`).
+- **Keputusan:** Pertahankan Inertia SSR tetap aktif (SEO maksimal untuk Landing Page & TTFB cepat) dan ganti `React.lazy()` root layout dengan **Async Layout Preloading di dalam `resolve(name)`** (`await Promise.all([pageLoader(), loadAppLayout()])`), digabungkan dengan `setup()` SSR/Client identik, `WeakMap` Root Registry lintas-HMR, dan `AppErrorBoundary`. Halaman publik (`welcome`, `onboarding/*`, `public/*`) tetap tidak mengimpor `AppLayout` (0 KB overhead).
+- **Alternatif Ditolak:** Mematikan SSR global (mengorbankan SEO halaman publik) atau mengimpor seluruh layout secara statis eager di `app.tsx` (membebani bundle halaman publik).
+
 ## ADR-007: Recharts Terisolasi di Lazy Chunk + Export Akuntansi Zero-Dependency (CSV BOM & Excel XML)
 
 - **Tanggal:** 2026-12-16 | **Status:** Accepted

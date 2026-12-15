@@ -1,15 +1,21 @@
-import { useFlashToast } from '@/hooks/use-flash-toast';
-import { useAppearance } from '@/hooks/use-appearance';
+import { useEffect, useState } from 'react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useFlashToast } from '@/hooks/use-flash-toast';
 
 function Toaster({ ...props }: ToasterProps) {
     const { appearance } = useAppearance();
+    const [mounted, setMounted] = useState(false);
 
     useFlashToast();
 
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
     return (
         <Sonner
-            theme={appearance}
+            theme={mounted ? appearance : 'system'}
             className="toaster group"
             position="bottom-right"
             style={

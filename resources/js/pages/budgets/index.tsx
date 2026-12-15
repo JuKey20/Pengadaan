@@ -55,10 +55,14 @@ export default function BudgetsIndex({
 
     const canManage = tenant?.permissions.can_manage_master_data ?? false;
     const today = new Date();
-    const defaultStart = new Date(today.getFullYear(), today.getMonth(), 1)
+    const defaultStart = new Date(
+        Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1),
+    )
         .toISOString()
         .slice(0, 10);
-    const defaultEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+    const defaultEnd = new Date(
+        Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0),
+    )
         .toISOString()
         .slice(0, 10);
 

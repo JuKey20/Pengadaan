@@ -2,6 +2,12 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Fix (UI & SSR): Perbaiki SSR Hydration Blank Screen, Double Root, Recharts & PRD v2.4
+
+- Mengganti `React.lazy()` root layout di `resources/js/app.tsx` dengan Async Layout Preloading di `resolve(name)` + HMR Root Registry (`WeakMap`) + `AppErrorBoundary` untuk menyelesaikan crash hydration mismatch (`ERR-006` / `ADR-008`).
+- Memperbaiki warning Recharts `width(0) height(0)` di `dashboard-analytics-charts.tsx` (`height={288}`, `minWidth={0}`, `initialDimension`), hydration `Toaster` di `sonner.tsx`, dan pergeseran timezone tanggal default di `budgets/index.tsx` (`Date.UTC`).
+- Menaikkan `docs/PRD.md` ke **v2.4** (Bagian 7.9: Standar Wajib Cek Ulang & Verifikasi 6-Pilar termasuk `build:ssr` & uji browser nyata `0` console error) dan menyinkronkan ke `AGENTS.md`, `.agents/rules/`, `.cursorrules`, `.cursor/rules/`, dan `.grok/rules/`.
+
 ## [2026-12-16] Feat (Dasbor, Audit & Export): Selesaikan Tahap 5 (Analitik Recharts Lazy, Log Audit Permanen & Export Akuntansi)
 
 - Membangun `DashboardAnalyticsService` + pembaruan `DashboardController` memakai `Inertia::defer('analytics')`, `AccountingExportFormat` (Accurate, Mekari Jurnal, Xero, QuickBooks), `AccountingExportService` (zero-dependency CSV UTF-8 BOM + Excel `.xls` SpreadsheetML dengan sanitasi anti-CSV Formula Injection), `AuditLogController` (Owner/Admin only), dan `AccountingExportController` (Owner/Admin/Finance).
