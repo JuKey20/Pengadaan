@@ -4,6 +4,13 @@
 
 ---
 
+## ADR-007: Recharts Terisolasi di Lazy Chunk + Export Akuntansi Zero-Dependency (CSV BOM & Excel XML)
+
+- **Tanggal:** 2026-12-16 | **Status:** Accepted
+- **Konteks:** Dasbor eksekutif membutuhkan grafik analitik interaktif (Tren Belanja 6 Bulan & Top 5 Vendor) dan modul Export Akuntansi membutuhkan format siap buka di Excel untuk Accurate, Mekari Jurnal, Xero, dan QuickBooks tanpa membengkakkan bundle halaman publik maupun konsumsi RAM server PHP.
+- **Keputusan:** Memasang `recharts` namun mengisolasinya 100% di komponen `dashboard-analytics-charts.tsx` yang hanya dimuat via `React.lazy()` + `<Suspense>` bersama `Inertia::defer('analytics')` di `/dashboard`. Di sisi backend, ekspor akuntansi dibangun zero-dependency via PHP streaming (`UTF-8 BOM CSV` + `Excel SpreadsheetML XML .xls`) dengan proteksi anti-CSV Formula Injection.
+- **Alternatif Ditolak:** Mengimpor Recharts secara eager di bundle utama (menambah beban halaman publik/auth) dan memasang `phpspreadsheet` (berat untuk RAM server & tidak dibutuhkan untuk ekspor tabel ledger datar).
+
 ## ADR-006: PDF PO Berlogo via `barryvdh/laravel-dompdf` + QR Lokal via `bacon/bacon-qr-code`
 
 - **Tanggal:** 2026-12-15 | **Status:** Accepted

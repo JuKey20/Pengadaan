@@ -5,6 +5,7 @@ import {
     CheckSquare,
     ChevronsUpDown,
     FileCheck2,
+    FileSpreadsheet,
     FileText,
     GitBranch,
     LayoutGrid,
@@ -13,6 +14,7 @@ import {
     PlusCircle,
     ReceiptText,
     Settings2,
+    ShieldCheck,
     Store,
     Users,
     Wallet,
@@ -77,6 +79,15 @@ export function AppSidebar() {
             href: '/invoices',
             icon: FileCheck2,
         },
+        ...(tenant?.permissions.can_manage_finance
+            ? [
+                  {
+                      title: t('nav.accounting_export'),
+                      href: '/reports/export',
+                      icon: FileSpreadsheet,
+                  },
+              ]
+            : []),
         { title: t('nav.departments'), href: '/departments', icon: Building2 },
         { title: t('nav.budgets'), href: '/budgets', icon: Wallet },
         { title: t('nav.vendors'), href: '/vendors', icon: Store },
@@ -93,6 +104,11 @@ export function AppSidebar() {
         { title: t('nav.team'), href: '/team', icon: Users },
         ...(tenant?.permissions.can_manage_organization
             ? [
+                  {
+                      title: t('nav.audit_logs'),
+                      href: '/audit-logs',
+                      icon: ShieldCheck,
+                  },
                   {
                       title: t('nav.org_settings'),
                       href: '/org-settings',

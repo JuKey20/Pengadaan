@@ -2,6 +2,12 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Feat (Dasbor, Audit & Export): Selesaikan Tahap 5 (Analitik Recharts Lazy, Log Audit Permanen & Export Akuntansi)
+
+- Membangun `DashboardAnalyticsService` + pembaruan `DashboardController` memakai `Inertia::defer('analytics')`, `AccountingExportFormat` (Accurate, Mekari Jurnal, Xero, QuickBooks), `AccountingExportService` (zero-dependency CSV UTF-8 BOM + Excel `.xls` SpreadsheetML dengan sanitasi anti-CSV Formula Injection), `AuditLogController` (Owner/Admin only), dan `AccountingExportController` (Owner/Admin/Finance).
+- Memasang `recharts` secara terisolasi di chunk lazy `dashboard-analytics-charts.tsx` (`React.lazy` + `<Suspense>`), memperbarui `dashboard.tsx` & `AppSidebar`, serta membangun halaman `audit-logs/index.tsx` (filter + diff JSON `old_json` vs `new_json`) dan `reports/export.tsx` (pratinjau & unduh 1-klik).
+- Menambahkan 3 suite Pest (`DashboardAnalyticsTest`, `AuditLogIndexTest`, `AccountingExportTest`) dan mencatat `ADR-007` di `docs/DECISIONS.md`.
+
 ## [2026-12-16] Feat (GRN & Match): Selesaikan Tahap 4 (GRN, Konfirmasi Jasa, 3-Way/2-Way Match & Pembayaran)
 
 - Membangun mesin pencocokan & pembayaran otomatis: `InvoiceMatchService` (3-Way untuk Barang, 2-Way untuk Jasa, toleransi `orgs.tol_pct`), `GoodsReceiptService` (GRN parsial/penuh anti over-delivery, konfirmasi jasa, auto-close PO + invalidasi vendor magic link), `InvoiceManagementService` (invoice manual Finance, override selisih ber-audit log, kontrol `Scheduled`/`Paid` terkunci hingga `Matched`/`OverrideApproved`), serta helper `ImageOptimizationService::storeDocumentOrPdf()`.

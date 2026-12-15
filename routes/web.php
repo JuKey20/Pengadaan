@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AccountingExportController;
 use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\ApprovalRuleController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CatalogItemController;
 use App\Http\Controllers\DashboardController;
@@ -89,6 +91,10 @@ Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
     Route::post('invoices/{vendorInvoice}/rematch', [VendorInvoiceController::class, 'rematch'])->name('invoices.rematch');
     Route::post('invoices/{vendorInvoice}/override', [VendorInvoiceController::class, 'override'])->name('invoices.override');
     Route::post('invoices/{vendorInvoice}/payment', [VendorInvoiceController::class, 'updatePayment'])->name('invoices.payment');
+
+    Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::get('reports/export', [AccountingExportController::class, 'index'])->name('reports.export.index');
+    Route::get('reports/export/download', [AccountingExportController::class, 'download'])->name('reports.export.download');
 
     Route::get('approvals', [ApprovalInboxController::class, 'index'])->name('approvals.index');
     Route::post('approvals/{approvalStep}/decide', [ApprovalInboxController::class, 'decide'])->name('approvals.decide');
