@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PurchaseRequestStatus;
+use App\Models\ApprovalStep;
 use App\Models\OrganizationMember;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
@@ -51,6 +53,22 @@ class HandleInertiaRequests extends Middleware
             usort($availableOrganizations, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
         }
 
+        $pendingApprovalsCount = 0;
+        if ($user !== null && $organization !== null) {
+            $pendingApprovalsCount = ApprovalStep::forOrganization($organization->id)
+                ->where('aprv_uid', $user->id)
+                ->where('status', 'pending')
+                ->whereHas('purchaseRequest', static fn ($q) => $q->where('status', PurchaseRequestStatus::PendingApproval))
+                ->whereNotExists(static function ($sub): void {
+                    $sub->selectRaw('1')
+                        ->from('pr_aprvs as prev_step')
+                        ->whereColumn('prev_step.pr_id', 'pr_aprvs.pr_id')
+                        ->where('prev_step.status', 'pending')
+                        ->whereColumn('prev_step.step_no', '<', 'pr_aprvs.step_no');
+                })
+                ->count();
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name', 'Pengadaan'),
@@ -78,6 +96,7 @@ class HandleInertiaRequests extends Middleware
                     ? (int) ceil(now()->diffInHours($organization->trial_end) / 24)
                     : 0,
                 'role' => $membership?->role->value,
+                'pending_approvals_count' => $pendingApprovalsCount,
                 'permissions' => [
                     'can_manage_master_data' => $membership?->role->canManageMasterData() ?? false,
                     'can_manage_approval_rules' => $membership?->role->canManageApprovalRules() ?? false,

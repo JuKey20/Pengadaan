@@ -2,6 +2,12 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-15] Feat (PR & Approval): Selesaikan Tahap 2 (PR Hybrid, Persetujuan 1-Klik & Akun Superadmin)
+
+- Menambahkan `database/seeders/SuperAdminSeeder.php` (akun Owner terverifikasi default `superadmin@pengadaan.local` / `Admin12345!`, idempotent, configurable via `.env`) dan mendaftarkannya di `DatabaseSeeder.php`.
+- Membangun domain backend Tahap 2: `App\Support\SequenceService`, `ApprovalEngineService` (anti self-approval + fallback Owner), `MagicLinkService` (SHA-256, 72 jam, 1× pakai), `ApprovalNotificationService` (Email, WhatsApp `log`/`fonnte`/`meta_cloud`, Slack Webhook), `PurchaseRequestService`, serta controller & FormRequest (`PurchaseRequestController`, `ApprovalInboxController`, `MagicApprovalController`, `StorePurchaseRequestRequest`, `DecideApprovalRequest`).
+- Membangun antarmuka Tahap 2 bilingual (`purchase-requests/index|form|show`, `approvals/index`, `public/magic-approval` mobile-first `375px`, badge antrean aktif di `AppSidebar`), plus 3 suite Pest (`SuperAdminSeederTest`, `PurchaseRequestFlowTest`, `ApprovalAndMagicLinkTest`).
+
 ## [2026-12-15] Docs/Chore (PRD & Rules): PRD v2.3 & Sistem Memori Rekayasa Proyek
 
 - Memutakhirkan `docs/PRD.md` ke **v2.3** (Bagian 7.8: Standar Pencatatan Perubahan, Log Error, Peta Codebase & ADR) dan menyinkronkan protokol _Pre-Flight / Post-Flight_ ke `AGENTS.md`, `.agents/rules/engineering-standards.md`, `.cursorrules`, `.cursor/rules/`, serta `.grok/rules/`.

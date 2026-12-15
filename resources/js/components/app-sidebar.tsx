@@ -2,7 +2,9 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     Building2,
     Check,
+    CheckSquare,
     ChevronsUpDown,
+    FileText,
     GitBranch,
     LayoutGrid,
     Package,
@@ -40,8 +42,23 @@ export function AppSidebar() {
     const { tenant, organizations } = usePage().props;
     const { t } = useTranslation();
 
+    const pendingApprovals = tenant?.pending_approvals_count ?? 0;
+
     const mainNavItems: NavItem[] = [
         { title: t('nav.dashboard'), href: '/dashboard', icon: LayoutGrid },
+        {
+            title: t('nav.purchase_requests'),
+            href: '/purchase-requests',
+            icon: FileText,
+        },
+        {
+            title:
+                pendingApprovals > 0
+                    ? `${t('nav.approvals')} (${pendingApprovals})`
+                    : t('nav.approvals'),
+            href: '/approvals',
+            icon: CheckSquare,
+        },
         { title: t('nav.departments'), href: '/departments', icon: Building2 },
         { title: t('nav.budgets'), href: '/budgets', icon: Wallet },
         { title: t('nav.vendors'), href: '/vendors', icon: Store },

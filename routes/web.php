@@ -1,15 +1,18 @@
 <?php
 
+use App\Http\Controllers\ApprovalInboxController;
 use App\Http\Controllers\ApprovalRuleController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CatalogItemController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MagicApprovalController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\OrganizationOnboardingController;
 use App\Http\Controllers\OrganizationSwitchController;
 use App\Http\Controllers\OrgSettingsController;
+use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +20,13 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::middleware(['throttle:20,1'])->group(function (): void {
+    Route::get('approve/{token}', [MagicApprovalController::class, 'show'])
+        ->name('magic-approval.show');
+    Route::post('approve/{token}', [MagicApprovalController::class, 'decide'])
+        ->name('magic-approval.decide');
+});
 
 Route::middleware(['auth'])->group(function (): void {
     Route::get('onboarding/organization', [OrganizationOnboardingController::class, 'create'])
@@ -33,6 +43,21 @@ Route::middleware(['auth'])->group(function (): void {
 
 Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('purchase-requests', [PurchaseRequestController::class, 'index'])->name('purchase-requests.index');
+    Route::get('purchase-requests/create', [PurchaseRequestController::class, 'create'])->name('purchase-requests.create');
+    Route::post('purchase-requests', [PurchaseRequestController::class, 'store'])->name('purchase-requests.store');
+    Route::get('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'show'])->name('purchase-requests.show');
+    Route::get('purchase-requests/{purchaseRequest}/edit', [PurchaseRequestController::class, 'edit'])->name('purchase-requests.edit');
+    Route::patch('purchase-requests/{purchaseRequest}', [PurchaseRequestController::class, 'update'])->name('purchase-requests.update');
+    Route::post('purchase-requests/{purchaseRequest}/submit', [PurchaseRequestController::class, 'submit'])->name('purchase-requests.submit');
+    Route::post('purchase-requests/{purchaseRequest}/duplicate', [PurchaseRequestController::class, 'duplicate'])->name('purchase-requests.duplicate');
+    Route::post('purchase-requests/{purchaseRequest}/cancel', [PurchaseRequestController::class, 'cancel'])->name('purchase-requests.cancel');
+    Route::post('purchase-requests/{purchaseRequest}/dev-magic-link', [PurchaseRequestController::class, 'reissueDevLink'])
+        ->name('purchase-requests.dev-magic-link');
+
+    Route::get('approvals', [ApprovalInboxController::class, 'index'])->name('approvals.index');
+    Route::post('approvals/{approvalStep}/decide', [ApprovalInboxController::class, 'decide'])->name('approvals.decide');
 
     Route::get('departments', [DepartmentController::class, 'index'])->name('departments.index');
     Route::post('departments', [DepartmentController::class, 'store'])->name('departments.store');

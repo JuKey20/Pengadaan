@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\InvoiceMatchStatus;
 use App\Enums\PurchaseOrderStatus;
+use App\Enums\PurchaseRequestStatus;
 use App\Models\ApprovalStep;
 use App\Models\AuditLog;
 use App\Models\Budget;
@@ -54,6 +55,14 @@ class DashboardController extends Controller
         $pendingMyApprovals = ApprovalStep::query()
             ->where('aprv_uid', $user->id)
             ->where('status', 'pending')
+            ->whereHas('purchaseRequest', static fn ($q) => $q->where('status', PurchaseRequestStatus::PendingApproval))
+            ->whereNotExists(static function ($sub): void {
+                $sub->selectRaw('1')
+                    ->from('pr_aprvs as prev_step')
+                    ->whereColumn('prev_step.pr_id', 'pr_aprvs.pr_id')
+                    ->where('prev_step.status', 'pending')
+                    ->whereColumn('prev_step.step_no', '<', 'pr_aprvs.step_no');
+            })
             ->count();
 
         $openPurchaseOrdersCount = (clone $poQuery)->count();

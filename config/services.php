@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+    ],
+
+    'meta_wa' => [
+        'token' => env('META_WA_TOKEN'),
+        'phone_id' => env('META_WA_PHONE_ID'),
+    ],
+
+    'superadmin' => [
+        'name' => env('SUPERADMIN_NAME', 'Superadmin Pengadaan'),
+        'email' => env('SUPERADMIN_EMAIL', 'superadmin@pengadaan.local'),
+        'password' => env('SUPERADMIN_PASSWORD', 'Admin12345!'),
+    ],
+
 ];

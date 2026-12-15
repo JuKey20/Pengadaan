@@ -22,6 +22,7 @@ export type TenantInfo = {
     trial_ends_at: string | null;
     trial_days_left: number;
     role: 'owner' | 'admin' | 'finance' | 'approver' | 'requester' | null;
+    pending_approvals_count: number;
     permissions: TenantPermissions;
 };
 

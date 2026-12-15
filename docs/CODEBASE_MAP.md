@@ -4,15 +4,17 @@
 
 ## 1. Backend — Domain, Support & Enums (`app/`)
 
-| Layer            | Nama                                                                                                                                     | Lokasi                                              | Tanggung Jawab Utama                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Domain Service   | `BudgetGuardService`                                                                                                                     | `app/Domain/Budget/Services/BudgetGuardService.php` | Hitung Allocated/Committed/Spent/Available & row-locking guardrail                             |
-| Domain DTO / Exc | `BudgetCheckResult`, `OverBudgetException`                                                                                               | `app/Domain/Budget/`                                | Hasil pengecekan batas anggaran & exception mode blokir                                        |
-| Support Media    | `ImageOptimizationService`, `ProcessedMedia`                                                                                             | `app/Support/Media/`                                | Optimasi gambar PHP 8.4 GD Native (anti Pixel Flood, strip EXIF, WebP+PNG/Thumb, private disk) |
-| Support Tenant   | `TenantContext`                                                                                                                          | `app/Support/TenantContext.php`                     | Resolusi organisasi aktif & peran user untuk isolasi multi-tenant                              |
-| Support Audit    | `AuditLogger`                                                                                                                            | `app/Support/AuditLogger.php`                       | Pencatatan audit trail permanen (`audit_logs`)                                                 |
-| Support Git/Docs | `CommitMessageValidator`, `DocsSyncAdvisor`                                                                                              | `app/Support/`                                      | Validasi format commit & pengingat sinkronisasi `docs/` saat pre-commit                        |
-| Enums            | `MediaPreset`, `OrganizationRole`, `PurchaseType`, `PurchaseRequestStatus`, `PurchaseOrderStatus`, `InvoiceMatchStatus`, `PaymentStatus` | `app/Enums/`                                        | Nilai baku domain & preset optimasi media (`Logo`, `Document`, `Thumbnail`)                    |
+| Layer                | Nama                                                                                                                                     | Lokasi                                              | Tanggung Jawab Utama                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Domain Service       | `BudgetGuardService`                                                                                                                     | `app/Domain/Budget/Services/BudgetGuardService.php` | Hitung Allocated/Committed/Spent/Available & row-locking guardrail                             |
+| Domain DTO / Exc     | `BudgetCheckResult`, `OverBudgetException`                                                                                               | `app/Domain/Budget/`                                | Hasil pengecekan batas anggaran & exception mode blokir                                        |
+| Domain PR & Approval | `PurchaseRequestService`, `ApprovalEngineService`, `MagicLinkService`, `ApprovalNotificationService`                                     | `app/Domain/Procurement/Services/`                  | Siklus PR, resolusi tahap anti self-approval, token 1-klik SHA-256, notifikasi Email/WA/Slack  |
+| Support Sequence     | `SequenceService`                                                                                                                        | `app/Support/SequenceService.php`                   | Penomoran dokumen atomic `lockForUpdate` (`PR-`, `PO-`, `GRN-`)                                |
+| Support Media        | `ImageOptimizationService`, `ProcessedMedia`                                                                                             | `app/Support/Media/`                                | Optimasi gambar PHP 8.4 GD Native (anti Pixel Flood, strip EXIF, WebP+PNG/Thumb, private disk) |
+| Support Tenant       | `TenantContext`                                                                                                                          | `app/Support/TenantContext.php`                     | Resolusi organisasi aktif & peran user untuk isolasi multi-tenant                              |
+| Support Audit        | `AuditLogger`                                                                                                                            | `app/Support/AuditLogger.php`                       | Pencatatan audit trail permanen (`audit_logs`)                                                 |
+| Support Git/Docs     | `CommitMessageValidator`, `DocsSyncAdvisor`                                                                                              | `app/Support/`                                      | Validasi format commit & pengingat sinkronisasi `docs/` saat pre-commit                        |
+| Enums                | `MediaPreset`, `OrganizationRole`, `PurchaseType`, `PurchaseRequestStatus`, `PurchaseOrderStatus`, `InvoiceMatchStatus`, `PaymentStatus` | `app/Enums/`                                        | Nilai baku domain & preset optimasi media (`Logo`, `Document`, `Thumbnail`)                    |
 
 ## 2. Backend — Models (`app/Models/`, Skema ≤ 12 Karakter)
 
@@ -24,19 +26,21 @@
 
 ## 3. Backend — Controllers, Requests & Routes (`routes/web.php`)
 
-| Modul               | Controller                                                                      | Route Utama                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Onboarding & Tenant | `OrganizationOnboardingController`, `OrganizationSwitchController`              | `/onboarding/organization`, `/organizations/switch`                                               |
-| Dasbor              | `DashboardController`                                                           | `GET /dashboard`                                                                                  |
-| Departemen & Cabang | `DepartmentController`                                                          | `GET/POST /departments`, `PATCH /departments/{department}`                                        |
-| Anggaran            | `BudgetController`                                                              | `GET/POST /budgets`                                                                               |
-| Vendor              | `VendorController`                                                              | `GET/POST /vendors`                                                                               |
-| Katalog Item        | `CatalogItemController`                                                         | `GET/POST /catalog-items`                                                                         |
-| Aturan Persetujuan  | `ApprovalRuleController`                                                        | `GET/POST /approval-rules`, `DELETE /approval-rules/{approvalRule}`                               |
-| Tim & Undangan      | `TeamController`                                                                | `GET /team`, `POST /team/invites`, `POST /invites/{token}/accept`, `PATCH /team/members/{member}` |
-| Pengaturan & Logo   | `OrgSettingsController`, `UploadOrgLogoRequest`                                 | `GET/PATCH /org-settings`, `POST/DELETE /org-settings/logo`                                       |
-| Media Private       | `MediaController`                                                               | `GET /media/org-logo/{orgUlid}`                                                                   |
-| Bahasa & Profil     | `LocaleController`, `Settings/ProfileController`, `Settings/SecurityController` | `POST /locale`, `/settings/*`                                                                     |
+| Modul                | Controller                                                                      | Route Utama                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Onboarding & Tenant  | `OrganizationOnboardingController`, `OrganizationSwitchController`              | `/onboarding/organization`, `/organizations/switch`                                               |
+| Dasbor               | `DashboardController`                                                           | `GET /dashboard`                                                                                  |
+| Permintaan Beli (PR) | `PurchaseRequestController`, `StorePurchaseRequestRequest`                      | `/purchase-requests/*` (CRUD draf, submit, duplikat ditolak, batal)                               |
+| Persetujuan & Link   | `ApprovalInboxController`, `MagicApprovalController`, `DecideApprovalRequest`   | `GET /approvals`, `POST /approvals/{step}/decide`, `GET/POST /approve/{token}`                    |
+| Departemen & Cabang  | `DepartmentController`                                                          | `GET/POST /departments`, `PATCH /departments/{department}`                                        |
+| Anggaran             | `BudgetController`                                                              | `GET/POST /budgets`                                                                               |
+| Vendor               | `VendorController`                                                              | `GET/POST /vendors`                                                                               |
+| Katalog Item         | `CatalogItemController`                                                         | `GET/POST /catalog-items`                                                                         |
+| Aturan Persetujuan   | `ApprovalRuleController`                                                        | `GET/POST /approval-rules`, `DELETE /approval-rules/{approvalRule}`                               |
+| Tim & Undangan       | `TeamController`                                                                | `GET /team`, `POST /team/invites`, `POST /invites/{token}/accept`, `PATCH /team/members/{member}` |
+| Pengaturan & Logo    | `OrgSettingsController`, `UploadOrgLogoRequest`                                 | `GET/PATCH /org-settings`, `POST/DELETE /org-settings/logo`                                       |
+| Media Private        | `MediaController`                                                               | `GET /media/org-logo/{orgUlid}`                                                                   |
+| Bahasa & Profil      | `LocaleController`, `Settings/ProfileController`, `Settings/SecurityController` | `POST /locale`, `/settings/*`                                                                     |
 
 ## 4. Frontend — Komponen Reusable Pengadaan (`resources/js/components/pengadaan/`)
 
@@ -57,9 +61,10 @@
 - **Entry & Lazy Layouts:** `resources/js/app.tsx` (`LazyAppLayout`, `LazyAuthLayout`, `LazySettingsLayout`).
 - **Utilities:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/utils.ts` (`cn`).
 - **Hooks:** `use-translation.ts`, `use-appearance.tsx`, `use-flash-toast.ts`, `use-mobile.tsx`, `use-current-url.ts`, `use-clipboard.ts`, `use-initials.tsx`, `use-two-factor-auth.ts`.
-- **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `onboarding/organization`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.
+- **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `onboarding/organization`, `purchase-requests/index|form|show`, `approvals/index`, `public/magic-approval`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.
 
-## 6. Guardrails, Git Hooks & Test Suites
+## 6. Guardrails, Git Hooks, Seeders & Test Suites
 
+- **Seeders (`database/seeders/`):** `PlanSeeder`, `DemoOrganizationSeeder`, `SuperAdminSeeder`.
 - **Git Hooks (`.githooks/`):** `commit-msg` (`scripts/validate-commit-msg.php` — hard block format commit), `pre-commit` (`scripts/check-docs-sync.php` — non-blocking warning sinkronisasi `docs/`).
-- **Test Penjaga Utama (`tests/`):** `SchemaNamingConventionTest` (batas 12 karakter), `TenantIsolationTest`, `BudgetGuardTest`, `ImageOptimizationServiceTest`, `OrgLogoUploadTest`, `CommitMessageValidatorTest`, `DocsSyncAdvisorTest`.
+- **Test Penjaga Utama (`tests/`):** `SchemaNamingConventionTest` (batas 12 karakter), `TenantIsolationTest`, `BudgetGuardTest`, `ImageOptimizationServiceTest`, `OrgLogoUploadTest`, `PurchaseRequestFlowTest`, `ApprovalAndMagicLinkTest`, `SuperAdminSeederTest`, `CommitMessageValidatorTest`, `DocsSyncAdvisorTest`.
