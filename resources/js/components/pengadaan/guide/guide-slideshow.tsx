@@ -5,6 +5,7 @@ import {
     ArrowRight,
     ArrowUpRight,
     CheckCircle2,
+    Compass,
     Info,
     Lock,
 } from 'lucide-react';
@@ -346,27 +347,53 @@ export function GuideSlideshow({ deck, onSlideViewed }: GuideSlideshowProps) {
                                     </div>
 
                                     {slide.actionHref && slide.actionLabel && (
-                                        <div className="shrink-0">
+                                        <div className="flex shrink-0 flex-wrap items-center gap-2">
                                             {allowed ? (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    asChild
-                                                    className="min-h-10 cursor-pointer gap-1.5"
-                                                >
-                                                    <Link
-                                                        href={slide.actionHref}
+                                                <>
+                                                    {slide.tourHref && (
+                                                        <Button
+                                                            variant="default"
+                                                            size="sm"
+                                                            asChild
+                                                            className="min-h-10 cursor-pointer gap-1.5"
+                                                        >
+                                                            <Link
+                                                                href={
+                                                                    slide.tourHref
+                                                                }
+                                                            >
+                                                                <Compass
+                                                                    className="size-3.5"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                {t(
+                                                                    'tour.start_live_tour',
+                                                                )}
+                                                            </Link>
+                                                        </Button>
+                                                    )}
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        asChild
+                                                        className="min-h-10 cursor-pointer gap-1.5"
                                                     >
-                                                        {pickText(
-                                                            slide.actionLabel,
-                                                            locale,
-                                                        )}
-                                                        <ArrowUpRight
-                                                            className="size-3.5"
-                                                            aria-hidden="true"
-                                                        />
-                                                    </Link>
-                                                </Button>
+                                                        <Link
+                                                            href={
+                                                                slide.actionHref
+                                                            }
+                                                        >
+                                                            {pickText(
+                                                                slide.actionLabel,
+                                                                locale,
+                                                            )}
+                                                            <ArrowUpRight
+                                                                className="size-3.5"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </Link>
+                                                    </Button>
+                                                </>
                                             ) : (
                                                 <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 text-xs text-muted-foreground">
                                                     <Lock

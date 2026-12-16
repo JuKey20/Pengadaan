@@ -77,7 +77,7 @@
 ## 5. Frontend — Utilities, Hooks & Entry (`resources/js/`)
 
 - **Entry & SSR-Safe Layouts:** `resources/js/app.tsx` (Async Layout Preloading di `resolve()`, HMR Root Registry `WeakMap`, `AppErrorBoundary`).
-- **Utilities & Data:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/utils.ts` (`cn`), `resources/js/data/user-guide-content.ts` (konfigurasi konten bilingual 5 tab / 22 slide).
+- **Utilities & Data:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/product-tour.ts` (engine tur spotlight `driver.js` 100% lazy-loaded), `resources/js/lib/utils.ts` (`cn`), `resources/js/data/user-guide-content.ts` (konfigurasi konten bilingual 5 tab / 22 slide), `resources/js/data/product-tour-steps.ts` (definisi 4 tur kontekstual).
 - **Hooks:** `use-translation.ts`, `use-appearance.tsx`, `use-flash-toast.ts`, `use-mobile.tsx`, `use-current-url.ts`, `use-clipboard.ts`, `use-initials.tsx`, `use-two-factor-auth.ts`.
 - **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `guide/index`, `billing/index`, `onboarding/organization`, `purchase-requests/index|form|show`, `purchase-orders/index|show`, `goods-receipts/index`, `invoices/index|show`, `audit-logs/index`, `reports/export`, `approvals/index`, `public/magic-approval`, `public/vendor-po`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.
 

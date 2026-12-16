@@ -207,6 +207,7 @@ export default function Dashboard({
                             )}
                             <Button
                                 asChild
+                                data-tour="dashboard-create-pr"
                                 className="min-h-11 cursor-pointer gap-1.5"
                             >
                                 <Link href="/purchase-requests/create">
@@ -223,7 +224,11 @@ export default function Dashboard({
 
                 {/* DECISION-FIRST EXECUTIVE STRIP: Featured Budget Health + 3 Actionable Priority Cards */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                    <Link href="/budgets" className="group block lg:col-span-5">
+                    <Link
+                        href="/budgets"
+                        data-tour="dashboard-budget-health"
+                        className="group block lg:col-span-5"
+                    >
                         <Card className="card-interactive h-full border-border bg-card hover:border-primary/40">
                             <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                                 <div>
@@ -314,7 +319,10 @@ export default function Dashboard({
                         </Card>
                     </Link>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7">
+                    <div
+                        data-tour="dashboard-priority-cards"
+                        className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7"
+                    >
                         <Link href="/approvals" className="group block">
                             <Card
                                 className={cn(

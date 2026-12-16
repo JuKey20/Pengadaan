@@ -4,6 +4,13 @@
 
 ---
 
+## ADR-011: Tur Spotlight Interaktif On-Demand via `driver.js` (100% Lazy-Loaded)
+
+- **Tanggal:** 2026-12-16 | **Status:** Accepted
+- **Konteks:** Selain Panduan Penggunaan slideshow (`/guide`) untuk pemahaman end-to-end, pengguna baru dan pengunjung Mode Demo membutuhkan panduan visual langsung di atas elemen UI nyata tanpa mengganggu pekerja harian lewat pop-up otomatis dan tanpa membebani bundle awal halaman publik.
+- **Keputusan:** Memasang `driver.js` (~5 KB gzipped, zero dependency) yang hanya dimuat via dynamic `import('driver.js')` saat dipicu secara sadar (_on-demand_) lewat menu `?` di header, tombol _Mulai Tur_ di banner Demo, atau jembatan `?tour=1` dari `/guide`. Tur dipecah menjadi 4 tur kontekstual pendek (4–5 langkah) berbasis atribut `data-tour` dengan filter visibilitas elemen otomatis (aman untuk mobile `375px` & role terbatas) serta tema popover kustom _Warm Editorial Ledger v2.0_ (Light & Dark).
+- **Alternatif Ditolak:** Auto-popup paksa setiap kali login (mengganggu penggunaan harian), tur tunggal lintas banyak rute Inertia (rapuh saat DOM belum mount atau role terbatas), dan pustaka tur React besar ber-dependency Popper/Floating-UI.
+
 ## ADR-010: Refaktor Sistem Desain `DESIGN.md` v2.0 (_Warm Editorial Ledger_ + Tri-Stack Self-Hosted Fonts + Tactile Craft)
 
 - **Tanggal:** 2026-12-16 | **Status:** Accepted _(menyempurnakan ADR-002)_

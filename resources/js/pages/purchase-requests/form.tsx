@@ -297,23 +297,27 @@ export default function PurchaseRequestForm({
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                <RadioCardGroup
-                                    legend={t('pr.buy_type')}
-                                    name="buy_type"
-                                    columns={2}
-                                    value={data.buy_type}
-                                    onChange={(val) => setData('buy_type', val)}
-                                    options={[
-                                        {
-                                            value: 'goods',
-                                            label: t('catalog.goods'),
-                                        },
-                                        {
-                                            value: 'service',
-                                            label: t('catalog.service'),
-                                        },
-                                    ]}
-                                />
+                                <div data-tour="pr-buy-type">
+                                    <RadioCardGroup
+                                        legend={t('pr.buy_type')}
+                                        name="buy_type"
+                                        columns={2}
+                                        value={data.buy_type}
+                                        onChange={(val) =>
+                                            setData('buy_type', val)
+                                        }
+                                        options={[
+                                            {
+                                                value: 'goods',
+                                                label: t('catalog.goods'),
+                                            },
+                                            {
+                                                value: 'service',
+                                                label: t('catalog.service'),
+                                            },
+                                        ]}
+                                    />
+                                </div>
 
                                 <FormField
                                     id="pr-title"
@@ -437,7 +441,7 @@ export default function PurchaseRequestForm({
                             </CardContent>
                         </Card>
 
-                        <Card>
+                        <Card data-tour="pr-items-section">
                             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <CardTitle className="text-base">
                                     {t('pr.items_heading')}
@@ -678,46 +682,55 @@ export default function PurchaseRequestForm({
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {budgetPreview ? (
-                                    <>
-                                        <BudgetProgressBar
-                                            allocated={budgetPreview.allocated}
-                                            available={
-                                                budgetPreview.remainingAfter
-                                            }
-                                            utilizationPercent={
-                                                budgetPreview.projectedPercent
-                                            }
-                                            currency={budgetPreview.currency}
-                                            label={t('pr.remaining_after')}
-                                        />
+                                <div
+                                    data-tour="pr-budget-guardrail"
+                                    className="space-y-4"
+                                >
+                                    {budgetPreview ? (
+                                        <>
+                                            <BudgetProgressBar
+                                                allocated={
+                                                    budgetPreview.allocated
+                                                }
+                                                available={
+                                                    budgetPreview.remainingAfter
+                                                }
+                                                utilizationPercent={
+                                                    budgetPreview.projectedPercent
+                                                }
+                                                currency={
+                                                    budgetPreview.currency
+                                                }
+                                                label={t('pr.remaining_after')}
+                                            />
 
-                                        {budgetPreview.isOverBudget && (
-                                            <div
-                                                role="alert"
-                                                className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
-                                            >
-                                                <AlertTriangle
-                                                    className="mt-0.5 size-4 shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>
-                                                    {budgetPreview.isBlocked
-                                                        ? t(
-                                                              'pr.over_budget_block',
-                                                          )
-                                                        : t(
-                                                              'pr.over_budget_warn',
-                                                          )}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </>
-                                ) : (
-                                    <p className="text-xs text-muted-foreground">
-                                        {t('pr.no_active_budget')}
-                                    </p>
-                                )}
+                                            {budgetPreview.isOverBudget && (
+                                                <div
+                                                    role="alert"
+                                                    className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
+                                                >
+                                                    <AlertTriangle
+                                                        className="mt-0.5 size-4 shrink-0"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span>
+                                                        {budgetPreview.isBlocked
+                                                            ? t(
+                                                                  'pr.over_budget_block',
+                                                              )
+                                                            : t(
+                                                                  'pr.over_budget_warn',
+                                                              )}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <p className="text-xs text-muted-foreground">
+                                            {t('pr.no_active_budget')}
+                                        </p>
+                                    )}
+                                </div>
 
                                 <div className="space-y-2 border-t border-border pt-4 text-sm tabular-nums">
                                     <div className="flex justify-between">
@@ -753,7 +766,10 @@ export default function PurchaseRequestForm({
                                     </div>
                                 </div>
 
-                                <div className="flex flex-col gap-2 pt-2">
+                                <div
+                                    data-tour="pr-submit-actions"
+                                    className="flex flex-col gap-2 pt-2"
+                                >
                                     <Button
                                         type="submit"
                                         disabled={processing}

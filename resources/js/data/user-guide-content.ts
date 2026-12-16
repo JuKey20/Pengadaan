@@ -87,6 +87,7 @@ export type GuideSlide = {
     };
     actionHref?: string;
     actionLabel?: LocalizedText;
+    tourHref?: string;
     requiredPermission?: GuidePermissionKey;
 };
 
@@ -227,6 +228,7 @@ export const USER_GUIDE_DECKS: GuideDeck[] = [
                 },
                 actionHref: '/dashboard',
                 actionLabel: { id: 'Buka Dasbor', en: 'Open Dashboard' },
+                tourHref: '/dashboard?tour=1',
             },
             {
                 id: 'overview-budget',
@@ -940,6 +942,7 @@ export const USER_GUIDE_DECKS: GuideDeck[] = [
                 },
                 actionHref: '/purchase-requests/create',
                 actionLabel: { id: 'Buat PR Baru', en: 'Create New PR' },
+                tourHref: '/purchase-requests/create?tour=1',
             },
             {
                 id: 'req-create-pr',
@@ -1008,6 +1011,7 @@ export const USER_GUIDE_DECKS: GuideDeck[] = [
                     id: 'Buka Form Buat PR',
                     en: 'Open Create PR Form',
                 },
+                tourHref: '/purchase-requests/create?tour=1',
             },
             {
                 id: 'req-track',
@@ -1425,6 +1429,7 @@ export const USER_GUIDE_DECKS: GuideDeck[] = [
                     id: 'Buka Dasbor Pengadaan',
                     en: 'Open Dashboard',
                 },
+                tourHref: '/dashboard?tour=1',
             },
         ],
     },
@@ -1713,6 +1718,7 @@ export const USER_GUIDE_DECKS: GuideDeck[] = [
                     id: 'Buka Export Akuntansi',
                     en: 'Open Accounting Export',
                 },
+                tourHref: '/reports/export?tour=1',
                 requiredPermission: 'can_manage_finance',
             },
         ],

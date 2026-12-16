@@ -255,7 +255,10 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent className="gap-1 py-2">
+            <SidebarContent
+                data-tour="sidebar-nav-groups"
+                className="gap-1 py-2"
+            >
                 <NavMain groups={navGroups} />
             </SidebarContent>
 

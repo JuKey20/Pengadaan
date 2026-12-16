@@ -113,54 +113,58 @@ export default function AccountingExportPage({
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-6">
-                                <RadioCardGroup
-                                    legend={t('exports.preset_heading')}
-                                    name="preset"
-                                    value={preset}
-                                    onChange={(next) => {
-                                        setPreset(next);
-                                        router.get(
-                                            '/reports/export',
-                                            {
-                                                preset: next,
-                                                file_format: fileFormat,
-                                                date_from: dateFrom,
-                                                date_to: dateTo,
-                                                match_scope: matchScope,
-                                                pay_stat: payStat,
-                                            },
-                                            {
-                                                preserveState: true,
-                                                replace: true,
-                                            },
-                                        );
-                                    }}
-                                    options={presets.map((p) => ({
-                                        value: p.value,
-                                        label: `${p.label} (${p.columns_count} ${t('exports.columns_label')})`,
-                                    }))}
-                                />
+                                <div data-tour="export-presets">
+                                    <RadioCardGroup
+                                        legend={t('exports.preset_heading')}
+                                        name="preset"
+                                        value={preset}
+                                        onChange={(next) => {
+                                            setPreset(next);
+                                            router.get(
+                                                '/reports/export',
+                                                {
+                                                    preset: next,
+                                                    file_format: fileFormat,
+                                                    date_from: dateFrom,
+                                                    date_to: dateTo,
+                                                    match_scope: matchScope,
+                                                    pay_stat: payStat,
+                                                },
+                                                {
+                                                    preserveState: true,
+                                                    replace: true,
+                                                },
+                                            );
+                                        }}
+                                        options={presets.map((p) => ({
+                                            value: p.value,
+                                            label: `${p.label} (${p.columns_count} ${t('exports.columns_label')})`,
+                                        }))}
+                                    />
+                                </div>
 
-                                <RadioCardGroup
-                                    legend={t('exports.format_heading')}
-                                    name="file_format"
-                                    value={fileFormat}
-                                    onChange={setFileFormat}
-                                    options={[
-                                        {
-                                            value: 'csv',
-                                            label: t(
-                                                'exports.format_csv_label',
-                                            ),
-                                        },
-                                        {
-                                            value: 'xls',
-                                            label: t(
-                                                'exports.format_xls_label',
-                                            ),
-                                        },
-                                    ]}
-                                />
+                                <div data-tour="export-format">
+                                    <RadioCardGroup
+                                        legend={t('exports.format_heading')}
+                                        name="file_format"
+                                        value={fileFormat}
+                                        onChange={setFileFormat}
+                                        options={[
+                                            {
+                                                value: 'csv',
+                                                label: t(
+                                                    'exports.format_csv_label',
+                                                ),
+                                            },
+                                            {
+                                                value: 'xls',
+                                                label: t(
+                                                    'exports.format_xls_label',
+                                                ),
+                                            },
+                                        ]}
+                                    />
+                                </div>
                                 <p className="text-xs text-muted-foreground">
                                     {fileFormat === 'csv'
                                         ? t('exports.format_csv_desc')
@@ -257,7 +261,10 @@ export default function AccountingExportPage({
                                     </select>
                                 </FormField>
 
-                                <div className="flex flex-wrap gap-2 pt-2">
+                                <div
+                                    data-tour="export-download-btn"
+                                    className="flex flex-wrap gap-2 pt-2"
+                                >
                                     <Button
                                         type="submit"
                                         variant="outline"
@@ -288,7 +295,7 @@ export default function AccountingExportPage({
                     </div>
                 </form>
 
-                <Card>
+                <Card data-tour="export-preview">
                     <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                         <CardTitle className="text-base">
                             {t('exports.preview_heading')}

@@ -2,6 +2,11 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Feat (Panduan): Tambah Tur Spotlight Interaktif driver.js (Lazy-Loaded, 4 Halaman Kunci)
+
+- Memasang `driver.js` (~5 KB gzipped) secara 100% lazy-loaded melalui `resources/js/lib/product-tour.ts` + definisi langkah bilingual terpisah di `resources/js/data/product-tour-steps.ts` (4 tur kontekstual: `/dashboard`, `/purchase-requests/create`, `/invoices/{ulid}`, `/reports/export`) serta tema popover _Warm Editorial Ledger v2.0_ (Light & Dark) di `resources/css/app.css`.
+- Mengubah tombol `?` di `AppSidebarHeader` menjadi menu bantuan (_Mulai Tur Halaman Ini_ + _Buka Panduan Lengkap_), menambahkan tombol _Mulai Tur_ pada `WorkspaceStatusBanner` (Mode Demo), jembatan `?tour=1` otomatis dari slide `/guide`, atribut `data-tour` stabil di 4 halaman target + `AppSidebar`, serta mencatat `ADR-011`.
+
 ## [2026-12-16] Feat (Panduan): Tambah Fitur Panduan Penggunaan Interaktif (Slideshow per Role & Mockup Hotspot)
 
 - Menambahkan rute `GET /guide` (`UserGuideController`, terbuka untuk seluruh 5 role termasuk pada _Mode Baca Saja_), menu **Panduan Penggunaan** di `AppSidebar`, shortcut `?` di `AppSidebarHeader`, serta tes `UserGuideTest` (7 skenario akses role & read-only).

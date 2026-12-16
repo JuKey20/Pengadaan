@@ -1,14 +1,17 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Lock, Sparkles } from 'lucide-react';
+import { Compass, Lock, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { resolveTourKeyForPath } from '@/data/product-tour-steps';
 import { useTranslation } from '@/hooks/use-translation';
+import { startPageTour } from '@/lib/product-tour';
 
 const DEMO_ROLES = ['owner', 'finance', 'approver', 'requester'] as const;
 
 export function WorkspaceStatusBanner() {
+    const { url } = usePage();
     const { tenant } = usePage().props;
-    const { t } = useTranslation();
+    const { locale, t } = useTranslation();
     const [switchingRole, setSwitchingRole] = useState<string | null>(null);
 
     if (!tenant) {
@@ -27,6 +30,20 @@ export function WorkspaceStatusBanner() {
                 onFinish: () => setSwitchingRole(null),
             },
         );
+    };
+
+    const handleDemoTour = (): void => {
+        const currentKey = resolveTourKeyForPath(url);
+        if (currentKey !== null) {
+            void startPageTour(currentKey, locale, {
+                next: t('tour.next'),
+                prev: t('tour.prev'),
+                done: t('tour.done'),
+            });
+            return;
+        }
+
+        router.visit('/dashboard?tour=1');
     };
 
     return (
@@ -49,29 +66,48 @@ export function WorkspaceStatusBanner() {
                             </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                            {DEMO_ROLES.map((role) => {
-                                const isActive = tenant.role === role;
+                            <div
+                                data-tour="demo-role-switcher"
+                                className="flex flex-wrap items-center gap-1.5"
+                            >
+                                {DEMO_ROLES.map((role) => {
+                                    const isActive = tenant.role === role;
 
-                                return (
-                                    <Button
-                                        key={role}
-                                        type="button"
-                                        size="sm"
-                                        variant={
-                                            isActive ? 'default' : 'outline'
-                                        }
-                                        disabled={
-                                            isActive || switchingRole !== null
-                                        }
-                                        onClick={() =>
-                                            handleSwitchDemoRole(role)
-                                        }
-                                        className="min-h-9 cursor-pointer px-2.5 text-xs"
-                                    >
-                                        {t(`roles.${role}`, role)}
-                                    </Button>
-                                );
-                            })}
+                                    return (
+                                        <Button
+                                            key={role}
+                                            type="button"
+                                            size="sm"
+                                            variant={
+                                                isActive ? 'default' : 'outline'
+                                            }
+                                            disabled={
+                                                isActive ||
+                                                switchingRole !== null
+                                            }
+                                            onClick={() =>
+                                                handleSwitchDemoRole(role)
+                                            }
+                                            className="min-h-9 cursor-pointer px-2.5 text-xs"
+                                        >
+                                            {t(`roles.${role}`, role)}
+                                        </Button>
+                                    );
+                                })}
+                            </div>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                onClick={handleDemoTour}
+                                className="min-h-9 cursor-pointer gap-1.5 border border-primary/25 px-2.5 text-xs text-primary hover:bg-primary/15"
+                            >
+                                <Compass
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                {t('tour.demo_start_tour')}
+                            </Button>
                         </div>
                     </div>
                 </div>

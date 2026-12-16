@@ -218,7 +218,10 @@ export default function InvoiceShow({ invoice, abilities }: InvoiceShowProps) {
                             : invoice.inv_dt
                     }
                     actions={
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div
+                            data-tour="invoice-override-actions"
+                            className="flex flex-wrap items-center gap-2"
+                        >
                             <Button
                                 variant="outline"
                                 asChild
@@ -365,7 +368,7 @@ export default function InvoiceShow({ invoice, abilities }: InvoiceShowProps) {
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
-                        <Card>
+                        <Card data-tour="invoice-match-table">
                             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
                                 <CardTitle className="text-base">
                                     {isGoods
@@ -374,7 +377,10 @@ export default function InvoiceShow({ invoice, abilities }: InvoiceShowProps) {
                                               'invoices.comparison_service_heading',
                                           )}
                                 </CardTitle>
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div
+                                    data-tour="invoice-match-status"
+                                    className="flex flex-wrap items-center gap-2"
+                                >
                                     <StatusBadge value={invoice.match_stat} />
                                     <StatusBadge value={invoice.pay_stat} />
                                 </div>
@@ -595,7 +601,7 @@ export default function InvoiceShow({ invoice, abilities }: InvoiceShowProps) {
                     </div>
 
                     <div className="space-y-6 lg:col-span-4">
-                        <Card>
+                        <Card data-tour="invoice-payment-panel">
                             <CardHeader>
                                 <CardTitle className="text-base">
                                     {t('invoices.payment_heading')}

@@ -292,3 +292,118 @@
         scroll-behavior: smooth;
     }
 }
+
+/* Warm Editorial Ledger v2.0 theme for driver.js spotlight popover */
+.driver-popover.pengadaan-driver-popover {
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-raised);
+    padding: 18px 20px;
+    max-width: 340px;
+    font-family: var(--font-sans);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--foreground);
+    letter-spacing: -0.015em;
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-description {
+    margin-top: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-progress-text {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-close-btn {
+    color: var(--muted-foreground);
+    transition: color 150ms var(--ease-out);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-close-btn:hover {
+    color: var(--foreground);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.driver-popover.pengadaan-driver-popover
+    .driver-popover-navigation-btns
+    button {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 7px 12px;
+    text-shadow: none;
+    transition:
+        transform 150ms var(--ease-out),
+        background-color 150ms var(--ease-out),
+        border-color 150ms var(--ease-out),
+        color 150ms var(--ease-out);
+}
+
+.driver-popover.pengadaan-driver-popover
+    .driver-popover-navigation-btns
+    button:active {
+    transform: scale(0.97);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-prev-btn {
+    background-color: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-prev-btn:hover {
+    background-color: var(--muted);
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-next-btn,
+.driver-popover.pengadaan-driver-popover .driver-popover-done-btn {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border: 1px solid transparent;
+}
+
+.driver-popover.pengadaan-driver-popover .driver-popover-next-btn:hover,
+.driver-popover.pengadaan-driver-popover .driver-popover-done-btn:hover {
+    opacity: 0.92;
+}
+
+.driver-popover.pengadaan-driver-popover
+    .driver-popover-arrow-side-left.driver-popover-arrow {
+    border-left-color: var(--card);
+}
+
+.driver-popover.pengadaan-driver-popover
+    .driver-popover-arrow-side-right.driver-popover-arrow {
+    border-right-color: var(--card);
+}
+
+.driver-popover.pengadaan-driver-popover
+    .driver-popover-arrow-side-top.driver-popover-arrow {
+    border-top-color: var(--card);
+}
+
+.driver-popover.pengadaan-driver-popover
+    .driver-popover-arrow-side-bottom.driver-popover-arrow {
+    border-bottom-color: var(--card);
+}

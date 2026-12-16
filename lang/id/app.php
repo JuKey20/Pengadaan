@@ -663,6 +663,17 @@ return [
         'completed_deck' => 'Selesai dibaca',
         'shortcut_label' => 'Buka Panduan Penggunaan',
     ],
+    'tour' => [
+        'menu_label' => 'Bantuan & Tur Interaktif',
+        'start_page_tour' => 'Mulai Tur Halaman Ini',
+        'open_full_guide' => 'Buka Panduan Lengkap',
+        'start_live_tour' => 'Mulai Tur Langsung',
+        'demo_start_tour' => 'Mulai Tur',
+        'next' => 'Lanjut',
+        'prev' => 'Kembali',
+        'done' => 'Selesai',
+        'unavailable' => 'Tur spotlight tersedia di Dasbor, Buat PR, Detail Invoice, dan Export Akuntansi.',
+    ],
     'common' => [
         'language' => 'Bahasa',
         'save' => 'Simpan',

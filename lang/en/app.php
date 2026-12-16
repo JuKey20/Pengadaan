@@ -663,6 +663,17 @@ return [
         'completed_deck' => 'Completed',
         'shortcut_label' => 'Open User Guide',
     ],
+    'tour' => [
+        'menu_label' => 'Help & Interactive Tour',
+        'start_page_tour' => 'Start Page Tour',
+        'open_full_guide' => 'Open Full User Guide',
+        'start_live_tour' => 'Start Live Tour',
+        'demo_start_tour' => 'Start Tour',
+        'next' => 'Next',
+        'prev' => 'Back',
+        'done' => 'Done',
+        'unavailable' => 'Spotlight tours are available on Dashboard, Create PR, Invoice Detail, and Accounting Export.',
+    ],
     'common' => [
         'language' => 'Language',
         'save' => 'Save',
