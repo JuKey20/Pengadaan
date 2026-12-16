@@ -22,6 +22,7 @@ use App\Http\Controllers\OrgSettingsController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserGuideController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\VendorInvoiceController;
 use App\Http\Controllers\VendorPortalController;
@@ -67,6 +68,7 @@ Route::middleware(['auth'])->group(function (): void {
 
 Route::middleware(['auth', 'verified', 'tenant'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('guide', UserGuideController::class)->name('guide.index');
     Route::post('demo/switch-role', [DemoLoginController::class, 'switchRole'])->name('demo.switch-role');
 
     // Always readable even in post-trial Read-Only Mode (including Accounting Export & Billing)

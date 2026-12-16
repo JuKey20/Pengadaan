@@ -53,6 +53,7 @@
 | Pengaturan & Logo     | `OrgSettingsController`, `UploadOrgLogoRequest`                                                                 | `GET/PATCH /org-settings`, `POST/DELETE /org-settings/logo`                                                                                         |
 | Media Private         | `MediaController`                                                                                               | `GET /media/org-logo/{orgUlid}`, `GET /media/invoice-file/{invoiceUlid}`, `GET /media/grn-file/{grnUlid}`, `GET /media/payment-proof/{invoiceUlid}` |
 | Bahasa & Profil       | `LocaleController`, `Settings/ProfileController`, `Settings/SecurityController`                                 | `POST /locale`, `/settings/*`                                                                                                                       |
+| Panduan Penggunaan    | `UserGuideController`                                                                                           | `GET /guide` (seluruh 5 role & tetap terbuka di Mode Baca Saja)                                                                                     |
 
 ## 4. Frontend — Komponen Reusable Pengadaan (`resources/js/components/pengadaan/`)
 
@@ -71,16 +72,17 @@
 | `DashboardAnalyticsCharts` | Grafik interaktif Recharts (Tren Belanja 6 Bulan & Top 5 Vendor) dimuat secara `React.lazy()` khusus `/dashboard` |
 | `AppErrorBoundary`         | React Error Boundary akar aplikasi dengan layar pemulihan ramah pengguna & tombol muat ulang                      |
 | `WorkspaceStatusBanner`    | Banner Demo Role Switcher (4 akun demo) & banner Mode Read-Only pasca Trial 14 hari                               |
+| `guide/*`                  | `GuideSlideshow`, `GuideFlowDiagram`, `GuideUiMockup` (slideshow interaktif, diagram alur klik, hotspot UI)       |
 
 ## 5. Frontend — Utilities, Hooks & Entry (`resources/js/`)
 
 - **Entry & SSR-Safe Layouts:** `resources/js/app.tsx` (Async Layout Preloading di `resolve()`, HMR Root Registry `WeakMap`, `AppErrorBoundary`).
-- **Utilities:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/utils.ts` (`cn`).
+- **Utilities & Data:** `resources/js/lib/image-compressor.ts` (pre-kompresi WebP browser + validasi batch 25 MB / 5 file), `resources/js/lib/utils.ts` (`cn`), `resources/js/data/user-guide-content.ts` (konfigurasi konten bilingual 5 tab / 22 slide).
 - **Hooks:** `use-translation.ts`, `use-appearance.tsx`, `use-flash-toast.ts`, `use-mobile.tsx`, `use-current-url.ts`, `use-clipboard.ts`, `use-initials.tsx`, `use-two-factor-auth.ts`.
-- **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `billing/index`, `onboarding/organization`, `purchase-requests/index|form|show`, `purchase-orders/index|show`, `goods-receipts/index`, `invoices/index|show`, `audit-logs/index`, `reports/export`, `approvals/index`, `public/magic-approval`, `public/vendor-po`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.
+- **Halaman (`resources/js/pages/`):** `welcome`, `dashboard`, `guide/index`, `billing/index`, `onboarding/organization`, `purchase-requests/index|form|show`, `purchase-orders/index|show`, `goods-receipts/index`, `invoices/index|show`, `audit-logs/index`, `reports/export`, `approvals/index`, `public/magic-approval`, `public/vendor-po`, `departments/index`, `budgets/index`, `vendors/index`, `catalog-items/index`, `approval-rules/index`, `team/index`, `org-settings/edit`, `auth/*`, `settings/*`.
 
 ## 6. Guardrails, Git Hooks, Seeders & Test Suites
 
 - **Seeders (`database/seeders/`):** `PlanSeeder`, `DemoOrganizationSeeder`, `SuperAdminSeeder`.
 - **Git Hooks (`.githooks/`):** `commit-msg` (`scripts/validate-commit-msg.php` — hard block format commit), `pre-commit` (`scripts/check-docs-sync.php` — non-blocking warning sinkronisasi `docs/`).
-- **Test Penjaga Utama (`tests/`):** `SchemaNamingConventionTest` (batas 12 karakter), `TenantIsolationTest`, `BudgetGuardTest`, `ImageOptimizationServiceTest`, `OrgLogoUploadTest`, `PurchaseRequestFlowTest`, `ApprovalAndMagicLinkTest`, `PurchaseOrderFlowTest`, `VendorPortalTest`, `GoodsReceiptAndMatchingTest`, `InvoiceOverrideAndPaymentTest`, `DashboardAnalyticsTest`, `AuditLogIndexTest`, `AccountingExportTest`, `LandingAndDemoLoginTest`, `QuotaAndReadOnlyTest`, `BillingCheckoutAndWebhookTest`, `SuperAdminSeederTest`, `CommitMessageValidatorTest`, `DocsSyncAdvisorTest`.
+- **Test Penjaga Utama (`tests/`):** `SchemaNamingConventionTest` (batas 12 karakter), `TenantIsolationTest`, `BudgetGuardTest`, `ImageOptimizationServiceTest`, `OrgLogoUploadTest`, `PurchaseRequestFlowTest`, `ApprovalAndMagicLinkTest`, `PurchaseOrderFlowTest`, `VendorPortalTest`, `GoodsReceiptAndMatchingTest`, `InvoiceOverrideAndPaymentTest`, `DashboardAnalyticsTest`, `AuditLogIndexTest`, `AccountingExportTest`, `LandingAndDemoLoginTest`, `QuotaAndReadOnlyTest`, `BillingCheckoutAndWebhookTest`, `UserGuideTest`, `SuperAdminSeederTest`, `CommitMessageValidatorTest`, `DocsSyncAdvisorTest`.

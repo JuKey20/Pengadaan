@@ -2,6 +2,11 @@
 
 > **Aturan Pencatatan:** Setiap perubahan kode, modul, fitur, skema, performa, atau konfigurasi **wajib** ditambahkan di bagian paling atas (1–3 bullet ringkas + file kunci). Jika file melampaui ~400 baris, arsipkan entri lama ke `docs/archive/CHANGELOG-YYYY.md` agar konteks tetap ramping.
 
+## [2026-12-16] Feat (Panduan): Tambah Fitur Panduan Penggunaan Interaktif (Slideshow per Role & Mockup Hotspot)
+
+- Menambahkan rute `GET /guide` (`UserGuideController`, terbuka untuk seluruh 5 role termasuk pada _Mode Baca Saja_), menu **Panduan Penggunaan** di `AppSidebar`, shortcut `?` di `AppSidebarHeader`, serta tes `UserGuideTest` (7 skenario akses role & read-only).
+- Memisahkan data konten bilingual (`ID`/`EN`) ke `resources/js/data/user-guide-content.ts` (5 tab: Alur Umum, Pemilik & Admin, Pemohon, Penyetuju, Keuangan; 22 slide) dan membangun komponen `GuideFlowDiagram`, `GuideUiMockup` (pin hotspot interaktif), `GuideSlideshow` (scroll-snap swipe native, keyboard panah, progress bar & dots aksesibel), serta halaman `resources/js/pages/guide/index.tsx` dengan pelacakan progres `localStorage` SSR-safe.
+
 ## [2026-12-16] Style (Tema & UI): Rombak DESIGN.md v2.0 (Warm Editorial Ledger), Tipografi Tri-Stack, Sidebar Terkelompok & Playground Interaktif
 
 - Merombak `DESIGN.md` ke **v2.0 (_Warm Editorial Ledger_)** beserta `.agents/rules/ui-swiss-ledger.md` dan `ADR-010`: mengganti palet biru-slate dingin dengan kanvas kertas hangat (`#FAF8F4` Light / `#111315` Dark), aksen Deep Botanical Pine (`#0F6B54` / `#22B892`) + Warm Amber (`#B45309` / `#F59E0B`), sidebar hijau-arang `#141D1B`, serta tipografi tri-stack self-hosted via Bunny Fonts (`Newsreader` + `Plus Jakarta Sans` + `JetBrains Mono`) di `vite.config.ts`.

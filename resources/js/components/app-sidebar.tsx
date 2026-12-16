@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    BookOpen,
     Building2,
     Check,
     CheckSquare,
@@ -93,6 +94,11 @@ export function AppSidebar() {
                   },
               ]
             : []),
+        {
+            title: t('nav.user_guide'),
+            href: '/guide',
+            icon: BookOpen,
+        },
     ];
 
     const navGroups: NavGroup[] = [

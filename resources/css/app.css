@@ -272,3 +272,23 @@
         animation: ledger-pulse 2.4s ease-in-out infinite;
     }
 }
+
+/* Native scroll-snap carousel track (modern-web-guidance/carousel + gestures) */
+.guide-carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: pan-y pinch-zoom;
+    scrollbar-width: none;
+}
+
+.guide-carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .guide-carousel-track {
+        scroll-behavior: smooth;
+    }
+}
